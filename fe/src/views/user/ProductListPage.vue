@@ -21,22 +21,22 @@
           <!-- Lọc theo Thương hiệu -->
           <div class="mb-4">
             <h6 class="filter-title">Thương hiệu</h6>
-            <div class="form-check" v-for="brand in brands" :key="brand.idThuongHieu">
-              <input class="form-check-input" type="radio" name="brand" :id="`brand-${brand.idThuongHieu}`" 
-                     :checked="filters.selectedBrand && filters.selectedBrand.idThuongHieu === brand.idThuongHieu"
+            <div class="form-check" v-for="brand in brands" :key="brand.idTH">
+              <input class="form-check-input" type="radio" name="brand" :id="`brand-${brand.idTH}`" 
+                     :checked="filters.selectedBrand && filters.selectedBrand.idTH === brand.idTH"
                      @change="selectBrand(brand)">
-              <label class="form-check-label" :for="`brand-${brand.idThuongHieu}`">{{ brand.tenThuongHieu }}</label>
+              <label class="form-check-label" :for="`brand-${brand.idTH}`">{{ brand.tenTH }}</label>
             </div>
           </div>
 
           <!-- Lọc theo Chất liệu -->
           <div class="mb-4">
             <h6 class="filter-title">Chất liệu</h6>
-            <div class="form-check" v-for="material in materials" :key="material.idChatLieu">
-              <input class="form-check-input" type="radio" name="material" :id="`material-${material.idChatLieu}`" 
-                     :checked="filters.selectedMaterial && filters.selectedMaterial.idChatLieu === material.idChatLieu"
+            <div class="form-check" v-for="material in materials" :key="material.idCL">
+              <input class="form-check-input" type="radio" name="material" :id="`material-${material.idCL}`" 
+                     :checked="filters.selectedMaterial && filters.selectedMaterial.idCL === material.idCL"
                      @change="selectMaterial(material)">
-              <label class="form-check-label" :for="`material-${material.idChatLieu}`">{{ material.tenChatLieu }}</label>
+              <label class="form-check-label" :for="`material-${material.idCL}`">{{ material.tenCL }}</label>
             </div>
           </div>
 
@@ -64,19 +64,6 @@
             <li class="breadcrumb-item active" aria-current="page">Sản phẩm</li>
           </ol>
         </nav>
-
-        <!-- Khu vực sắp xếp -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-          <div class="d-flex align-items-center">
-            <label class="form-label me-2 mb-0">Sắp xếp theo</label>
-            <select class="form-select form-select-sm" style="width: 150px;" v-model="filters.sortBy" @change="applyFilters">
-              <option value="newest">Mới nhất</option>
-              <option value="price_asc">Giá: Tăng dần</option>
-              <option value="price_desc">Giá: Giảm dần</option>
-              <option value="bestselling">Bán chạy nhất</option>
-            </select>
-          </div>
-        </div>
 
         <!-- Loading state -->
         <div v-if="loading" class="text-center py-5">
@@ -144,8 +131,8 @@ const pagination = reactive({
 
 // Computed
 const selectedCategoryId = computed(() => filters.selectedCategory ? [filters.selectedCategory.idDM] : []);
-const selectedBrandId = computed(() => filters.selectedBrand ? [filters.selectedBrand.idThuongHieu] : []);
-const selectedMaterialId = computed(() => filters.selectedMaterial ? [filters.selectedMaterial.idChatLieu] : []);
+const selectedBrandId = computed(() => filters.selectedBrand ? [filters.selectedBrand.idTH] : []);
+const selectedMaterialId = computed(() => filters.selectedMaterial ? [filters.selectedMaterial.idCL] : []);
 
 // Methods
 const loadCategories = async () => {
@@ -189,8 +176,6 @@ const loadProducts = async () => {
       danhMuc: selectedCategoryId.value.length ? selectedCategoryId.value.join(',') : null,
       thuongHieu: selectedBrandId.value.length ? selectedBrandId.value.join(',') : null,
       chatLieu: selectedMaterialId.value.length ? selectedMaterialId.value.join(',') : null,
-      minPrice: filters.priceRange[0],
-      maxPrice: filters.priceRange[1],
       status: true
     };
 
@@ -231,11 +216,11 @@ const selectCategory = (category) => {
 };
 
 const selectBrand = (brand) => {
-  filters.selectedBrand = filters.selectedBrand && filters.selectedBrand.idThuongHieu === brand.idThuongHieu ? null : brand;
+  filters.selectedBrand = filters.selectedBrand && filters.selectedBrand.idTL === brand.idTH ? null : brand;
 };
 
 const selectMaterial = (material) => {
-  filters.selectedMaterial = filters.selectedMaterial && filters.selectedMaterial.idChatLieu === material.idChatLieu ? null : material;
+  filters.selectedMaterial = filters.selectedMaterial && filters.selectedMaterial.idCL === material.idCL ? null : material;
 };
 
 // Lifecycle

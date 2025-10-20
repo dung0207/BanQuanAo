@@ -7,7 +7,7 @@
           <div class="checkout-card">
             <div class="d-flex justify-content-between align-items-center mb-4">
               <h5 class="mb-0 fw-bold">Thông tin vận chuyển</h5>
-              <a href="#" class="btn btn-sm btn-outline-primary"><i class="fas fa-book me-1"></i> Chọn từ sổ địa chỉ</a>
+              <button type="button" @click="openAddressBook" class="btn btn-sm btn-outline-primary"><i class="fas fa-book me-1"></i> Chọn từ sổ địa chỉ</button>
             </div>
             <form class="checkout-form" @submit.prevent="validateAndPlaceOrder">
               <div class="row g-3">
@@ -73,25 +73,15 @@
                   <div class="cart-summary-details">
                     <h6>{{ item.name }}</h6>
                     <p>Phân loại: {{ item.mauSac }}, {{ item.kichThuoc }}</p>
-                    <!-- Dropdown voucher cho từng sản phẩm -->
-                    <div class="voucher-selection mt-2">
-                      <select class="form-select form-select-sm" v-model="item.selectedVoucherId" @change="applyVoucherToItem(item)">
-                        <option value="null" selected>Chọn voucher</option>
-                        <option v-for="voucher in item.applicableVouchers" :key="voucher.id" :value="voucher.id">
-                          {{ voucher.name }} ({{ voucher.code }}) - {{ voucher.description }}
-                        </option>
-                      </select>
-                    </div>
                     <!-- Điều chỉnh số lượng -->
                     <div class="quantity-control mt-2 d-flex align-items-center">
+                      <button class="btn btn-sm btn-outline-secondary" @click="updateItemQuantity(item, -1)" :disabled="item.soLuong <= 1">-</button>
                       <input type="number" class="form-control form-control-sm mx-2" v-model.number="item.soLuong" style="width: 60px;" min="1" @change="validateQuantity(item)">
+                      <button class="btn btn-sm btn-outline-secondary" @click="updateItemQuantity(item, 1)">+</button>
                     </div>
                   </div>
                   <div class="cart-summary-price text-end">
                     <div class="fw-bold">{{ calculateItemTotal(item).toLocaleString('vi-VN') }}đ</div>
-                    <div v-if="item.selectedVoucherId" class="text-success small">
-                      Giảm: {{ calculateItemDiscount(item).toLocaleString('vi-VN') }}đ
-                    </div>
                   </div>
                 </div>
               </div>
@@ -101,38 +91,20 @@
               </div>
             </div>
 
-            <div class="checkout-summary-box mt-4">
-              <div class="promotion-selection mt-3">
-                <label for="promotionSelect" class="form-label fw-bold">Chọn khuyến mãi cho đơn hàng:</label>
-                <select id="promotionSelect" class="form-select" v-model="selectedPromotionId" @change="applyPromotionToOrder">
-                  <option value="null" selected>Không áp dụng khuyến mãi</option>
-                  <option v-for="promotion in applicablePromotions" :key="promotion.id" :value="promotion.id">
-                    {{ promotion.name }} ({{ promotion.code }}) - {{ promotion.description }}
-                  </option>
-                </select>
-                <div v-if="selectedPromotionId" class="text-success small mt-2">
-                  Giảm: {{ calculateOrderPromotionDiscount().toLocaleString('vi-VN') }}đ  
-                </div>
+            <div class="payment-summary mt-3">
+              <div class="summary-row">
+                <span>Tổng tiền sản phẩm</span>
+                <span>{{ subTotal.toLocaleString('vi-VN') }}đ</span>
               </div>
-              <div class="payment-summary mt-3">
-                <div class="summary-row"><span>Tạm tính</span><span>{{ subTotal.toLocaleString('vi-VN') }}đ</span></div>
-                <div class="summary-row"><span>Phí giao hàng</span><span class="text-success">Miễn phí cho tất cả sản phẩm</span></div>
-                <div class="summary-row">
-                  <span>Giảm giá voucher</span>
-                  <span class="text-success">-{{ totalVoucherDiscount.toLocaleString('vi-VN') }}đ</span>
-                </div>
-                <div class="summary-row">
-                  <span>Giảm giá khuyến mãi</span>
-                  <span class="text-success">-{{ totalPromotionDiscount.toLocaleString('vi-VN') }}đ</span>
-                </div>
-                <div class="summary-row">
-                  <span>Tổng giảm giá</span>
-                  <span class="text-success">-{{ totalDiscount.toLocaleString('vi-VN') }}đ</span>
-                </div>
-                <div class="summary-row total">
-                  <span>Thành tiền</span>
-                  <span class="text-danger">{{ totalDisplay.toLocaleString('vi-VN') }}đ</span>
-                </div>
+              <div class="summary-row">
+                <span>Phí vận chuyển</span>
+                <span :class="{ 'text-success': shippingFee === 0 }">
+                  {{ shippingFee === 0 ? 'Miễn phí' : formatCurrency(shippingFee) + 'đ' }}
+                </span>
+              </div>
+              <div class="summary-row total">
+                <span>Thành tiền</span>
+                <span class="text-danger">{{ totalDisplay.toLocaleString('vi-VN') }}đ</span>
               </div>
             </div>
           </div>
@@ -177,6 +149,125 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal sổ địa chỉ -->
+    <div v-if="showAddressModal" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Chọn địa chỉ từ sổ địa chỉ</h5>
+            <div class="d-flex gap-2">
+              <button v-if="!showAddAddressForm" @click="showAddAddress" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>Thêm địa chỉ mới
+              </button>
+              <button type="button" class="btn-close" @click="closeAddressModal"></button>
+            </div>
+          </div>
+          <div class="modal-body">
+            <!-- Form thêm địa chỉ mới -->
+            <div v-if="showAddAddressForm" class="add-address-form mb-4">
+              <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h6 class="mb-0">Thêm địa chỉ mới</h6>
+                  <button @click="hideAddAddress" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="card-body">
+                  <form @submit.prevent="addNewAddress">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label">Địa chỉ cụ thể <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" v-model="newAddress.diaChiCuThe" 
+                               placeholder="Số nhà, tên đường, tên khu phố..."
+                               :class="{ 'is-invalid': addressErrors.diaChiCuThe }">
+                        <div v-if="addressErrors.diaChiCuThe" class="invalid-feedback">{{ addressErrors.diaChiCuThe }}</div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" v-model="newAddress.tinhThanh" 
+                               placeholder="Ví dụ: Hà Nội, TP.HCM..."
+                               :class="{ 'is-invalid': addressErrors.tinhThanh }">
+                        <div v-if="addressErrors.tinhThanh" class="invalid-feedback">{{ addressErrors.tinhThanh }}</div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Phường/Xã <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" v-model="newAddress.phuongXa" 
+                               placeholder="Ví dụ: Phường 1, Xã An Phú..."
+                               :class="{ 'is-invalid': addressErrors.phuongXa }">
+                        <div v-if="addressErrors.phuongXa" class="invalid-feedback">{{ addressErrors.phuongXa }}</div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" v-model="newAddress.soDienThoai" 
+                               placeholder="0123456789"
+                               :class="{ 'is-invalid': addressErrors.soDienThoai }">
+                        <div v-if="addressErrors.soDienThoai" class="invalid-feedback">{{ addressErrors.soDienThoai }}</div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">Ghi chú</label>
+                        <input type="text" class="form-control" v-model="newAddress.ghiChu" 
+                               placeholder="Ví dụ: Nhà riêng, Công ty...">
+                      </div>
+                      <div class="col-12">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" v-model="newAddress.trangThai" id="setDefaultAddress">
+                          <label class="form-check-label" for="setDefaultAddress">
+                            Đặt làm địa chỉ mặc định
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                      <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Lưu địa chỉ
+                      </button>
+                      <button type="button" @click="hideAddAddress" class="btn btn-secondary">
+                        <i class="fas fa-times me-1"></i>Hủy
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danh sách địa chỉ hiện có -->
+            <div v-if="!showAddAddressForm">
+              <div v-if="addressBook.length === 0" class="text-center text-muted p-4">
+                <i class="fas fa-map-marker-alt fa-3x mb-3"></i>
+                <p>Bạn chưa có địa chỉ nào trong sổ địa chỉ</p>
+                <p class="small">Hãy thêm địa chỉ mới để sử dụng tính năng này</p>
+              </div>
+              <div v-else class="row g-3">
+                <div v-for="address in addressBook" :key="address.idDiaChi" class="col-md-6">
+                  <div class="card h-100 address-card" :class="{ 'border-primary': selectedAddress?.idDiaChi === address.idDiaChi }">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="card-title mb-0">{{ address.tinhThanh }}, {{ address.phuongXa }}</h6>
+                        <span v-if="address.trangThai" class="badge bg-success">Mặc định</span>
+                      </div>
+                      <p class="card-text text-muted small mb-2">{{ address.diaChiCuThe }}</p>
+                      <p v-if="address.soDienThoai" class="card-text small mb-2">
+                        <i class="fas fa-phone me-1"></i>{{ address.soDienThoai }}
+                      </p>
+                      <p v-if="address.ghiChu" class="card-text small text-info mb-2">
+                        <i class="fas fa-sticky-note me-1"></i>{{ address.ghiChu }}
+                      </p>
+                      <button @click="selectAddress(address)" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-check me-1"></i>Chọn địa chỉ này
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" @click="closeAddressModal">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -214,20 +305,52 @@ const errors = reactive({
 const selectedPaymentMethod = ref(null);
 const selectedItems = ref([]);
 const paymentMethods = ref([]);
-const applicablePromotions = ref([]);
-const selectedPromotionId = ref(null);
 const isSubmitting = ref(false);
 const errorMessage = ref('');
 const errorDetails = ref([]);
 const errorRequiresLogin = ref(false);
 
-const formatDate = (date) => {
-  return new Date(date).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+// Sổ địa chỉ
+const addressBook = ref([]);
+const showAddressModal = ref(false);
+const selectedAddress = ref(null);
+const showAddAddressForm = ref(false);
+const newAddress = reactive({
+  diaChiCuThe: '',
+  tinhThanh: '',
+  phuongXa: '',
+  soDienThoai: '',
+  ghiChu: '',
+  trangThai: false
+});
+const addressErrors = reactive({
+  diaChiCuThe: '',
+  tinhThanh: '',
+  phuongXa: '',
+  soDienThoai: ''
+});
+
+const formatCurrency = (value) => {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return '0';
+  return Number(value).toLocaleString('vi-VN');
 };
 
-// Tính toán tổng phụ (tổng giá sản phẩm trước giảm giá)
-const subTotal = computed(() => {
-  return selectedItems.value.reduce((total, item) => total + item.donGia * item.soLuong, 0);
+// Tính tổng số lượng sản phẩm
+const totalQuantity = computed(() => {
+  if (!selectedItems.value || !Array.isArray(selectedItems.value)) {
+    return 0;
+  }
+  return selectedItems.value.reduce((sum, item) => {
+    return sum + (Number.isInteger(item.soLuong) && item.soLuong > 0 ? item.soLuong : 0);
+  }, 0);
+});
+
+// Tính phí vận chuyển dựa trên tổng số lượng
+const shippingFee = computed(() => {
+  const qty = totalQuantity.value;
+  if (qty > 10) return 0; // Miễn phí
+  if (qty >= 5) return 25000; // 25,000đ
+  return 20000; // 20,000đ
 });
 
 // Tải danh sách phương thức thanh toán từ backend
@@ -238,13 +361,12 @@ const loadPaymentMethods = async () => {
       withCredentials: true
     });
     paymentMethods.value = response.data
-      .filter(method => [1, 2].includes(method.idPTT))
+      .filter(method => method.idPTT === 1)
       .map(method => ({
         id: method.idPTT,
         name: method.ten,
-        description: method.ten === 'THANH TOAN KHI NHAN HANG' ? 'Thanh toán khi nhận hàng' : 'Quét QR để thanh toán',
-        icon: method.ten === 'THANH TOAN KHI NHAN HANG' ? 'fas fa-truck' : null,
-        logo: method.ten === 'CHUYEN KHOAN' ? '/img/payment/vnpay.png' : null,
+        description: 'Thanh toán khi nhận hàng',
+        icon: 'fas fa-truck',
         value: method.idPTT
       }));
     if (paymentMethods.value.length > 0) {
@@ -262,6 +384,36 @@ const loadPaymentMethods = async () => {
     errorMessage.value = 'Lỗi khi tải phương thức thanh toán';
     errorDetails.value = [err.response?.data?.message || err.message];
     showErrorModal();
+  }
+};
+
+// Tải sổ địa chỉ từ API
+const loadAddressBook = async () => {
+  console.log('loadAddressBook: Starting');
+  if (!auth.isAuthenticated || !auth.user?.idKH) {
+    console.log('loadAddressBook: User not authenticated or idKH missing');
+    return;
+  }
+
+  try {
+    console.log('loadAddressBook: Fetching addresses for idKH=', auth.user.idKH);
+    const response = await axios.get(`${API_BASE_URL}/api/dia-chi-khach-hang/khach-hang/${auth.user.idKH}`, {
+      withCredentials: true
+    });
+
+    addressBook.value = response.data;
+    console.log('loadAddressBook: Addresses loaded', addressBook.value);
+  } catch (err) {
+    console.error('loadAddressBook: Error', {
+      message: err.message,
+      response: err.response ? {
+        status: err.response.status,
+        data: err.response.data
+      } : null
+    });
+    if (err.response?.status !== 404) {
+      toast.error('Lỗi khi tải sổ địa chỉ: ' + (err.response?.data?.message || err.message));
+    }
   }
 };
 
@@ -320,244 +472,56 @@ const loadCustomerInfo = async () => {
   }
 };
 
-// Tải danh sách khuyến mãi áp dụng theo IdKH và subTotal
-const loadApplicablePromotions = async () => {
-  console.log('loadApplicablePromotions: Starting');
-  if (!auth.isAuthenticated || !auth.user?.idKH) {
-    console.log('loadApplicablePromotions: User not authenticated or idKH missing');
-    toast.warning('Vui lòng đăng nhập để xem khuyến mãi.');
-    return;
-  }
-
-  try {
-    console.log('loadApplicablePromotions: Fetching promotions for idKH', auth.user.idKH, 'with subTotal', subTotal.value);
-    const response = await axios.get(`${API_BASE_URL}/api/khuyenmai/applicable/${auth.user.idKH}`, {
-      withCredentials: true
-    });
-    console.log('[Promotion API] response.data:', response.data);
-    applicablePromotions.value = response.data
-      .filter(promotion => promotion.giaTriDonHangToiThieu <= subTotal.value)
-      .map(promotion => ({
-        id: promotion.idKM,
-        code: promotion.maKM,
-        name: promotion.tenKM,
-        description: `${promotion.hinhThucGiam === 'PERCENTAGE' ? `${promotion.mucGiam}%` : `${promotion.mucGiam.toLocaleString('vi-VN')}đ`} (Tối thiểu ${promotion.giaTriDonHangToiThieu.toLocaleString('vi-VN')}đ, Tối đa ${promotion.giamToiDa ? promotion.giamToiDa.toLocaleString('vi-VN') : 'Không giới hạn'}đ)`,
-        type: promotion.hinhThucGiam.toLowerCase(),
-        value: Number(promotion.mucGiam),
-        minOrder: Number(promotion.giaTriDonHangToiThieu),
-        maxDiscount: promotion.giamToiDa ? Number(promotion.giamToiDa) : null,
-        endDate: promotion.ngayKetThuc
-      }));
-    console.log('loadApplicablePromotions: Promotions loaded', applicablePromotions.value);
-  } catch (err) {
-    console.error('loadApplicablePromotions: Error', {
-      message: err.message,
-      response: err.response ? {
-        status: err.response.status,
-        data: err.response.data
-      } : null
-    });
-    toast.error('Lỗi khi tải danh sách khuyến mãi: ' + (err.response?.data?.message || err.message));
-  }
-};
-
-// Tải danh sách voucher áp dụng theo danh sách IdSPCT và subTotal của từng sản phẩm
-const loadApplicableVouchers = async () => {
-  console.log('loadApplicableVouchers: Starting');
-  if (!selectedItems.value.length) {
-    console.log('loadApplicableVouchers: No selected items');
-    toast.warning('Không có sản phẩm nào để tải voucher.');
-    return;
-  }
-
-  const idSPCTs = selectedItems.value.map(item => item.idSPCT);
-  // Log chi tiết dữ liệu gửi lên
-  console.log('[loadApplicableVouchers] idSPCTs gửi lên:', idSPCTs, '| Array:', Array.isArray(idSPCTs), '| Kiểu phần tử:', idSPCTs.map(x => typeof x));
-  try {
-    console.log('loadApplicableVouchers: Fetching vouchers for idSPCTs', idSPCTs);
-    const response = await axios.post(`${API_BASE_URL}/api/voucher/applicable`, idSPCTs, {
-      withCredentials: true,
-      headers: { 'Content-Type': 'application/json' }
-    });
-    console.log('[loadApplicableVouchers] response:', response);
-    const vouchers = Array.isArray(response.data) ? response.data : [];
-    console.log('loadApplicableVouchers: Vouchers loaded', vouchers);
-    vouchers.forEach((v, idx) => {
-      console.log(`[Voucher ${idx}] id=${v.id}, applicableProductIds=`, v.applicableProductIds, 'applicableProductCodes=', v.applicableProductCodes);
-    });
-
-    for (const item of selectedItems.value) {
-      // Không filter theo giaTriDonHangToiThieu nữa, chỉ filter theo idSPCT
-      const itemTotal = item.donGia * item.soLuong;
-      console.log('[Voucher Filter] item.idSPCT:', item.idSPCT, 'itemTotal:', itemTotal);
-      item.applicableVouchers = vouchers
-        .filter(voucher => {
-          const applicableIds = Array.isArray(voucher.applicableProductIds) ? voucher.applicableProductIds : [];
-          const match = applicableIds.includes(item.idSPCT);
-          if (match) {
-            console.log(`[Voucher Filter] Voucher id=${voucher.id} match idSPCT`);
-          }
-          return match;
-        })
-        .map(voucher => ({
-          id: voucher.id,
-          code: voucher.maVoucher,
-          name: voucher.tenVoucher,
-          description: `${voucher.hinhThucGiam === 'PERCENTAGE' ? `${voucher.mucGiam}%` : `${voucher.mucGiam?.toLocaleString('vi-VN') || ''}đ`} (Tối đa ${voucher.giamToiDa ? voucher.giamToiDa.toLocaleString('vi-VN') : 'Không giới hạn'}đ)`,
-          type: voucher.hinhThucGiam?.toLowerCase(),
-          value: Number(voucher.mucGiam),
-          minOrder: 0, // Không check minOrder nữa
-          maxDiscount: voucher.giamToiDa ? Number(voucher.giamToiDa) : null,
-          endDate: voucher.ngayKetThuc
-        }));
-      console.log('[Voucher Filter] item.applicableVouchers:', item.applicableVouchers);
-      item.selectedVoucherId = null;
-    }
-    console.log('loadApplicableVouchers: Vouchers assigned to items', selectedItems.value);
-  } catch (err) {
-    // Log toàn bộ error object và response nếu có
-    console.error('[loadApplicableVouchers] Error object:', err);
-    if (err.response) {
-      console.error('[loadApplicableVouchers] Lỗi response:', err.response.status, err.response.data);
-    }
-    toast.error('Lỗi khi tải danh sách voucher: ' + (err.response?.data?.message || err.message));
-  }
-};
-
 // Cập nhật số lượng sản phẩm
 const updateItemQuantity = async (item, change) => {
   console.log('updateItemQuantity: Starting', { idGHCT: item.idGHCT, change });
-  const newQuantity = item.soLuong + change;
+  const newQuantity = (Number(item.soLuong) || 0) + change;
+
   if (newQuantity < 1) {
     toast.error('Số lượng không thể nhỏ hơn 1!');
     return;
   }
 
-  try {
-    console.log('updateItemQuantity: Updating quantity for idGHCT', item.idGHCT, 'to', newQuantity);
-    await axios.put(`${API_BASE_URL}/client/api/giohangct/${item.idGHCT}`, { idGHCT: item.idGHCT, idGioHang: item.idGioHang, idSPCT: item.idSPCT, soLuong: newQuantity }, {
-      withCredentials: true,
-      headers: { 'Content-Type': 'application/json' }
-    });
-    item.soLuong = newQuantity;
-    sessionStorage.setItem('selectedCheckoutItems', JSON.stringify(selectedItems.value));
-    toast.success(`Cập nhật số lượng sản phẩm ${item.name} thành công!`);
-    // Tải lại voucher và khuyến mãi vì tổng giá có thể thay đổi
-    await Promise.all([loadApplicablePromotions(), loadApplicableVouchers()]);
-    await applyPromotionToOrder();
-  } catch (err) {
-    console.error('updateItemQuantity: Error', {
-      message: err.message,
-      response: err.response ? {
-        status: err.response.status,
-        data: err.response.data
-      } : null
-    });
-    toast.error('Lỗi khi cập nhật số lượng: ' + (err.response?.data?.message || err.message));
-  }
+  item.soLuong = newQuantity;
+  selectedItems.value = [...selectedItems.value];
+  sessionStorage.setItem('selectedCheckoutItems', JSON.stringify(selectedItems.value));
+  console.log('updateItemQuantity: Updated', { idGHCT: item.idGHCT, soLuong: item.soLuong, totalQuantity: totalQuantity.value, shippingFee: shippingFee.value });
+  toast.success(`Đã cập nhật số lượng sản phẩm ${item.name} thành ${newQuantity}!`);
 };
 
 // Xác thực số lượng khi nhập trực tiếp
 const validateQuantity = (item) => {
-  console.log('validateQuantity: Validating', { idGHCT: item.idGHCT, soLuong: item.soLuong });
+  console.log('validateQuantity: Starting', { idGHCT: item.idGHCT, soLuong: item.soLuong });
   if (!Number.isInteger(item.soLuong) || item.soLuong < 1) {
     toast.error('Số lượng phải là số nguyên và lớn hơn 0!');
     item.soLuong = 1;
   }
-  updateItemQuantity(item, 0); // Gửi số lượng mới về backend
+  selectedItems.value = [...selectedItems.value];
+  sessionStorage.setItem('selectedCheckoutItems', JSON.stringify(selectedItems.value));
+  console.log('validateQuantity: Updated', { idGHCT: item.idGHCT, soLuong: item.soLuong, totalQuantity: totalQuantity.value, shippingFee: shippingFee.value });
 };
 
-// Tính toán giảm giá cho từng sản phẩm (từ voucher) - Không làm tròn
-const calculateItemDiscount = (item) => {
-  if (!item.selectedVoucherId || !item.applicableVouchers) return 0;
-  const voucher = item.applicableVouchers.find(v => v.id === item.selectedVoucherId);
-  if (!voucher) return 0;
-  const baseTotal = item.donGia * item.soLuong;
-  if (baseTotal < voucher.minOrder) return 0;
-  let discountAmount = 0;
-  if (voucher.type === 'percentage') {
-    discountAmount = baseTotal * (voucher.value / 100);
-    discountAmount = Math.min(discountAmount, voucher.maxDiscount || Infinity);
-  } else {
-    discountAmount = voucher.value || 0;
-  }
-  return discountAmount; // Không làm tròn
-};
-
-// Tính toán tổng tiền cho từng sản phẩm sau khi áp dụng voucher - Không làm tròn
+// Tính toán tổng tiền cho từng sản phẩm
 const calculateItemTotal = (item) => {
-  const baseTotal = item.donGia * item.soLuong;
-  const discount = calculateItemDiscount(item);
-  return baseTotal - discount > 0 ? baseTotal - discount : 0; // Không làm tròn
+  const price = Number(item.donGia) || 0;
+  const qty = Number(item.soLuong) || 0;
+  return price * qty;
 };
 
-// Tính toán giảm giá từ khuyến mãi áp dụng cho toàn đơn hàng - Không làm tròn
-const calculateOrderPromotionDiscount = () => {
-  if (!selectedPromotionId.value || !applicablePromotions.value.length) return 0;
-  const promotion = applicablePromotions.value.find(p => p.id === selectedPromotionId.value);
-  if (!promotion) return 0;
-  if (subTotal.value < promotion.minOrder) return 0;
-  let discountAmount = 0;
-  if (promotion.type === 'percentage') {
-    discountAmount = subTotal.value * (promotion.value / 100);
-    discountAmount = Math.min(discountAmount, promotion.maxDiscount || Infinity);
-  } else {
-    discountAmount = promotion.value || 0;
-  }
-  return discountAmount; // Không làm tròn
-};
-
-
-// Tổng giảm giá voucher cho tất cả sản phẩm
-const totalVoucherDiscount = computed(() => {
-  return selectedItems.value.reduce((total, item) => total + calculateItemDiscount(item), 0);
+// Tính toán tổng phụ (tổng giá sản phẩm)
+const subTotal = computed(() => {
+  return selectedItems.value.reduce((total, item) => {
+    const price = Number(item.donGia) || 0;
+    const qty = Number(item.soLuong) || 0;
+    return total + price * qty;
+  }, 0);
 });
 
-// Tổng giảm giá khuyến mãi cho đơn hàng
-const totalPromotionDiscount = computed(() => {
-  return calculateOrderPromotionDiscount();
-});
-
-// Tổng giảm giá (voucher + khuyến mãi)
-const totalDiscount = computed(() => {
-  return totalVoucherDiscount.value + totalPromotionDiscount.value;
-});
-
-// Tính tổng tiền gửi đi (không bao gồm phí giao hàng) - Không làm tròn
-const total = computed(() => {
-  const finalTotal = subTotal.value - totalDiscount.value;
-  return finalTotal > 0 ? finalTotal : 0; // Không làm tròn
-});
-
-// Tính tổng tiền hiển thị (bao gồm phí giao hàng, chỉ dùng để hiển thị)
+// Tính tổng tiền hiển thị (bao gồm phí giao hàng)
 const totalDisplay = computed(() => {
-  const finalTotal = subTotal.value - totalDiscount.value;
-  return finalTotal > 0 ? finalTotal : 0; // Không làm tròn
+  const finalTotal = subTotal.value + Number(shippingFee.value || 0);
+  return finalTotal > 0 ? finalTotal : 0;
 });
-
-// Áp dụng voucher cho sản phẩm
-const applyVoucherToItem = (item) => {
-  console.log('applyVoucherToItem: Applying voucher to item', item.idGHCT, item.selectedVoucherId);
-  const voucher = item.applicableVouchers.find(v => v.id === item.selectedVoucherId);
-  if (voucher && (item.donGia * item.soLuong) < voucher.minOrder) {
-    toast.error(`Sản phẩm ${item.name} cần đạt tối thiểu ${voucher.minOrder.toLocaleString('vi-VN')}đ để áp dụng voucher này.`);
-    item.selectedVoucherId = null;
-  } else if (voucher) {
-    toast.success(`Đã áp dụng voucher ${voucher.name} cho sản phẩm ${item.name}`);
-  }
-};
-
-// Áp dụng khuyến mãi cho toàn đơn hàng
-const applyPromotionToOrder = () => {
-  console.log('applyPromotionToOrder: Applying promotion', selectedPromotionId.value);
-  const promotion = applicablePromotions.value.find(p => p.id === selectedPromotionId.value);
-  if (promotion && subTotal.value < promotion.minOrder) {
-    toast.error(`Đơn hàng cần đạt tối thiểu ${promotion.minOrder.toLocaleString('vi-VN')}đ để áp dụng khuyến mãi này.`);
-    selectedPromotionId.value = null;
-  } else if (promotion) {
-    toast.success(`Đã áp dụng khuyến mãi ${promotion.name} cho đơn hàng`);
-  }
-};
 
 // Xóa tất cả sản phẩm
 const clearSelectedItems = () => {
@@ -665,8 +629,7 @@ const placeOrder = async () => {
     selectedItems: selectedItems.value,
     shippingInfo,
     paymentMethod: selectedPaymentMethod.value,
-    total: total.value,
-    selectedPromotionId: selectedPromotionId.value
+    total: totalDisplay.value
   });
 
   if (!selectedItems.value.length) {
@@ -704,15 +667,13 @@ const placeOrder = async () => {
         email: shippingInfo.email
       },
       paymentMethod: paymentMethods.value.find(method => method.id === selectedPaymentMethod.value)?.value,
-      total: total.value,
-      idKM: selectedPromotionId.value === null || selectedPromotionId.value === undefined || selectedPromotionId.value === 'null' ? null : selectedPromotionId.value,
+      total: totalDisplay.value,
+      shippingFee: shippingFee.value,
       items: selectedItems.value.map(item => ({
-        // Nếu idGHCT là chuỗi và không phải số, set về null để tránh lỗi backend
         idGHCT: (typeof item.idGHCT === 'number' || item.idGHCT === null) ? item.idGHCT : null,
         idSPCT: item.idSPCT,
         soLuong: item.soLuong,
-        donGia: Number(item.donGia),
-        idVoucher: item.selectedVoucherId === null || item.selectedVoucherId === undefined || item.selectedVoucherId === 'null' ? null : item.selectedVoucherId
+        donGia: Number(item.donGia)
       }))
     };
 
@@ -734,11 +695,11 @@ const placeOrder = async () => {
     }
 
     // Kiểm tra tổng tiền
-    const calculatedTotal = orderData.items.reduce((sum, item) => sum + item.donGia * item.soLuong, 0) - totalDiscount.value;
+    const calculatedTotal = orderData.items.reduce((sum, item) => sum + item.donGia * item.soLuong, 0) + shippingFee.value;
     if (Math.abs(calculatedTotal - orderData.total) > 1) {
       console.error('placeOrder: Total mismatch', { calculatedTotal, sentTotal: orderData.total });
       errorMessage.value = 'Tổng tiền không khớp!';
-      errorDetails.value = ['Vui lòng kiểm tra lại tổng tiền và khuyến mãi.'];
+      errorDetails.value = ['Vui lòng kiểm tra lại tổng tiền.'];
       showErrorModal();
       return;
     }
@@ -804,10 +765,6 @@ const placeOrder = async () => {
 
     if (err.response) {
       errorMessage.value = err.response.data?.message || err.response.statusText;
-      // Log chi tiết lỗi backend trả về
-      if (err.response.data) {
-        console.error('placeOrder: Backend error data', err.response.data);
-      }
       if (err.response.status === 400) {
         errorMessage.value = 'Dữ liệu không hợp lệ!';
         errorDetails.value = err.response.data?.details || [err.response.data?.message || 'Vui lòng kiểm tra thông tin đơn hàng.'];
@@ -848,10 +805,132 @@ const redirectToLogin = () => {
   errorModalInstance.hide();
 };
 
+// Mở modal sổ địa chỉ
+const openAddressBook = () => {
+  showAddressModal.value = true;
+  loadAddressBook();
+};
+
+// Chọn địa chỉ từ sổ địa chỉ
+const selectAddress = (address) => {
+  selectedAddress.value = address;
+  shippingInfo.address = address.diaChiCuThe;
+  shippingInfo.notes = address.ghiChu || '';
+  showAddressModal.value = false;
+  toast.success('Đã chọn địa chỉ từ sổ địa chỉ');
+};
+
+// Đóng modal sổ địa chỉ
+const closeAddressModal = () => {
+  showAddressModal.value = false;
+  selectedAddress.value = null;
+  showAddAddressForm.value = false;
+  resetNewAddressForm();
+};
+
+// Reset form thêm địa chỉ mới
+const resetNewAddressForm = () => {
+  newAddress.diaChiCuThe = '';
+  newAddress.tinhThanh = '';
+  newAddress.phuongXa = '';
+  newAddress.soDienThoai = '';
+  newAddress.ghiChu = '';
+  newAddress.trangThai = false;
+  
+  Object.keys(addressErrors).forEach(key => {
+    addressErrors[key] = '';
+  });
+};
+
+// Hiển thị form thêm địa chỉ mới
+const showAddAddress = () => {
+  showAddAddressForm.value = true;
+  resetNewAddressForm();
+};
+
+// Ẩn form thêm địa chỉ mới
+const hideAddAddress = () => {
+  showAddAddressForm.value = false;
+  resetNewAddressForm();
+};
+
+// Validate form thêm địa chỉ
+const validateNewAddress = () => {
+  let isValid = true;
+  
+  addressErrors.diaChiCuThe = newAddress.diaChiCuThe.trim() ? '' : 'Địa chỉ cụ thể không được để trống';
+  addressErrors.tinhThanh = newAddress.tinhThanh.trim() ? '' : 'Tỉnh/thành không được để trống';
+  addressErrors.phuongXa = newAddress.phuongXa.trim() ? '' : 'Phường/xã không được để trống';
+  addressErrors.soDienThoai = newAddress.soDienThoai.trim() ? 
+    (/^[0-9]{10}$/.test(newAddress.soDienThoai) ? '' : 'Số điện thoại phải có 10 chữ số') : 
+    'Số điện thoại không được để trống';
+  
+  if (Object.values(addressErrors).some(error => error)) {
+    isValid = false;
+  }
+  
+  return isValid;
+};
+
+// Thêm địa chỉ mới
+const addNewAddress = async () => {
+  console.log('addNewAddress: Starting');
+  
+  if (!validateNewAddress()) {
+    toast.error('Vui lòng kiểm tra thông tin địa chỉ!');
+    return;
+  }
+  
+  if (!auth.isAuthenticated || !auth.user?.idKH) {
+    toast.error('Vui lòng đăng nhập để thêm địa chỉ!');
+    return;
+  }
+  
+  try {
+    const addressData = {
+      idKH: auth.user.idKH,
+      diaChiCuThe: newAddress.diaChiCuThe.trim(),
+      tinhThanh: newAddress.tinhThanh.trim(),
+      phuongXa: newAddress.phuongXa.trim(),
+      soDienThoai: newAddress.soDienThoai.trim(),
+      ghiChu: newAddress.ghiChu.trim(),
+      trangThai: newAddress.trangThai
+    };
+    
+    console.log('addNewAddress: Sending data', addressData);
+    const response = await axios.post(`${API_BASE_URL}/api/dia-chi-khach-hang`, addressData, {
+      withCredentials: true,
+      headers: { 'Content-Type': 'application/json' }
+    });
+    
+    console.log('addNewAddress: Success', response.data);
+    toast.success('Thêm địa chỉ mới thành công!');
+    
+    await loadAddressBook();
+    hideAddAddress();
+  } catch (err) {
+    console.error('addNewAddress: Error', {
+      message: err.message,
+      response: err.response ? {
+        status: err.response.status,
+        data: err.response.data
+      } : null
+    });
+    
+    let errorMessage = 'Lỗi khi thêm địa chỉ mới!';
+    if (err.response?.data?.message) {
+      errorMessage = err.response.data.message;
+    } else if (err.response?.status === 401 || err.response?.status === 403) {
+      errorMessage = 'Vui lòng đăng nhập lại!';
+    }
+    
+    toast.error(errorMessage);
+  }
+};
+
 onMounted(async () => {
   console.log('onMounted: Initializing CheckoutPage, auth.user', auth.user);
 
-  // Khởi tạo modal
   const errorModalElement = document.getElementById('errorModal');
   if (errorModalElement) {
     errorModalInstance = new Modal(errorModalElement);
@@ -861,14 +940,29 @@ onMounted(async () => {
     toast.error('Lỗi khi khởi tạo modal lỗi!');
   }
 
-  // Tải sản phẩm được chọn từ sessionStorage
   const storedItems = sessionStorage.getItem('selectedCheckoutItems');
   console.log('onMounted: Stored items from sessionStorage', storedItems);
 
   if (storedItems) {
     try {
-      selectedItems.value = JSON.parse(storedItems);
-      console.log('onMounted: Loaded selectedItems', selectedItems.value);
+      const parsedItems = JSON.parse(storedItems);
+      selectedItems.value = Array.isArray(parsedItems) ? parsedItems.filter(item => 
+        item && 
+        Number.isInteger(item.soLuong) && item.soLuong > 0 && 
+        typeof item.donGia === 'number' && item.donGia >= 0 &&
+        item.idSPCT
+      ) : [];
+      
+      if (selectedItems.value.length === 0) {
+        console.log('onMounted: No valid items after filtering, redirecting to /cart');
+        toast.error('Không tìm thấy sản phẩm hợp lệ trong giỏ hàng.');
+        router.push('/cart');
+        return;
+      }
+
+      console.log('onMounted: Loaded and filtered selectedItems', selectedItems.value);
+      console.log('onMounted: totalQuantity', totalQuantity.value, 'shippingFee', shippingFee.value);
+      sessionStorage.setItem('selectedCheckoutItems', JSON.stringify(selectedItems.value));
     } catch (err) {
       console.error('onMounted: Error parsing selectedCheckoutItems', {
         message: err.message,
@@ -885,11 +979,8 @@ onMounted(async () => {
     return;
   }
 
-  // Tải phương thức thanh toán và thông tin khách hàng
   await Promise.all([loadPaymentMethods(), loadCustomerInfo()]);
-
-  // Tải danh sách khuyến mãi và voucher
-  await Promise.all([loadApplicablePromotions(), loadApplicableVouchers()]);
+  await loadAddressBook();
 });
 
 onUnmounted(() => {
@@ -999,5 +1090,40 @@ let errorModalInstance = null;
 }
 .voucher-selection {
   max-width: 300px;
+}
+
+.address-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.address-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.address-card.border-primary {
+  border-color: var(--bs-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.add-address-form .card {
+  border: 2px dashed #dee2e6;
+  background-color: #f8f9fa;
+}
+
+.add-address-form .card-header {
+  background-color: #e9ecef;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.add-address-form .form-label {
+  font-weight: 600;
+  color: #495057;
+}
+
+.add-address-form .form-control:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
 }
 </style>

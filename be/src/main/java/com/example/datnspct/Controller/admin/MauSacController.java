@@ -1,6 +1,5 @@
 package com.example.datnspct.Controller.admin;
 
-import com.example.datnspct.Model.MauSac;
 import com.example.datnspct.Service.MauSacService;
 import com.example.datnspct.dto.MauSacDTO;
 import org.springframework.beans.factory.annotation.Autowired;

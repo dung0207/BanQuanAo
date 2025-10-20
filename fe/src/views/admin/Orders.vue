@@ -342,7 +342,7 @@ const cancelReason = ref('');
 // Status tabs configuration
 const statusTabs = ref([
   { label: 'TẤT CẢ', value: 'all' },
-  { label: 'CHỜ XÁC NHẬN', value: 'Chờ xác nhận' },
+  { label: 'CHỜ XÁC NHẬN', value: 'CHO_XAC_NHAN' },
   { label: 'GIAO HÀNG', value: 'Giao hàng' },
   { label: 'ĐANG VẬN CHUYỂN', value: 'Đang vận chuyển' },
   { label: 'HOÀN THÀNH', value: 'Hoàn thành' },
@@ -574,7 +574,7 @@ const getOrderTypeClass = (type) => {
 
 const getStatusClass = (status) => {
   switch (status) {
-    case 'Chờ xác nhận': return 'badge bg-warning text-dark';
+    case 'CHO_XAC_NHAN': return 'badge bg-warning text-dark';
     case 'Giao hàng': return 'badge bg-info';
     case 'Đang vận chuyển': return 'badge bg-primary';
     case 'Hoàn thành': return 'badge bg-success';
@@ -586,13 +586,13 @@ const getStatusClass = (status) => {
 // Status edit functions
 const canEditStatus = (currentStatus) => {
   // Chỉ cho phép chỉnh sửa những trạng thái có thể thay đổi
-  const editableStatuses = ['Chờ xác nhận', 'Giao hàng', 'Đang vận chuyển'];
+  const editableStatuses = ['CHO_XAC_NHAN', 'Giao hàng', 'Đang vận chuyển'];
   return editableStatuses.includes(currentStatus);
 };
 
 const getAvailableStatuses = (currentStatus) => {
   const statusFlow = {
-    'Chờ xác nhận': ['Giao hàng', 'Hủy'],
+    'CHO_XAC_NHAN': ['Giao hàng', 'Hủy'],
     'Giao hàng': ['Đang vận chuyển', 'Hủy'],
     'Đang vận chuyển': ['Hoàn thành', 'Hủy']
   };

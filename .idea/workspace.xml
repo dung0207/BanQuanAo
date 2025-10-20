@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="2637fe7d-cefd-4756-ae42-faa8fcec272f" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/ChatLieuController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/ChatLieuController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/DanhMucController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/DanhMucController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/DiaChiKhachHangController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/DiaChiKhachHangController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/KhachHangController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/KhachHangController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/KhuyenMaiController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/KhuyenMaiController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/MauSacController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/MauSacController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/MoMoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/MoMoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/SanPhamChiTietController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/SanPhamChiTietController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/SanPhamController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/SanPhamController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/ThuongHieuController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/ThuongHieuController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/admin/VoucherController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/DanhMucClientController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/DanhMucClientController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/GioHangController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/GioHangController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/HoaDonClientController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/HoaDonClientController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/SanPhamChiTietClientController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/SanPhamChiTietClientController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/SanPhamClientController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/client/SanPhamClientController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/login/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Controller/login/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/ChatLieu.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/ChatLieu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/DanhMuc.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/DanhMuc.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/DiaChiKhachHang.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/DiaChiKhachHang.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/GioHang.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/GioHang.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/GioHangCT.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/GioHangCT.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/HoaDon.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/HoaDon.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/HoaDonChiTiet.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/HoaDonChiTiet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/Img.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/Img.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/KhachHang.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/KhachHang.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/KhuyenMai.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/KhuyenMai.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/MauSac.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/MauSac.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/MoMoTransaction.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/MoMoTransaction.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/NhanVien.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/NhanVien.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/PhuongTT.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/PhuongTT.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/SanPham.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/SanPham.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/SanPhamChiTiet.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/SanPhamChiTiet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/Size.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/Size.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/TaiKhoan.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/TaiKhoan.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/ThuongHieu.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Entity/ThuongHieu.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/Voucher.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Model/VoucherSP.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/ChatLieuRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/ChatLieuRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/DanhMucRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/DanhMucRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/DiaChiKhachHangRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/DiaChiKhachHangRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/GioHangCTRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/GioHangCTRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/GioHangRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/GioHangRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/HoaDonChiTietRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/HoaDonChiTietRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/HoaDonRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/HoaDonRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/ImgRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/ImgRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/KhachHangRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/KhachHangRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/KhuyenMaiRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/KhuyenMaiRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/MauSacRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/MauSacRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/MoMoTransactionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/MoMoTransactionRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/NhanVienRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/NhanVienRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/PhuongThucThanhToanRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/PhuongThucThanhToanRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/SanPhamChiTietRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/SanPhamChiTietRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/SanPhamRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/SanPhamRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/SizeRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/SizeRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/ThuongHieuRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/ThuongHieuRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/VoucherRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/VoucherSPRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/login/TaiKhoanRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Repository/login/TaiKhoanRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/ChatLieuService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/ChatLieuService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/DanhMucService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/DanhMucService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/GioHangCTService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/GioHangCTService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/GioHangService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/GioHangService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/HoaDonChiTietService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/HoaDonChiTietService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/HoaDonService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/HoaDonService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/ImgService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/ImgService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/KhachHangService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/KhachHangService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/KhuyenMaiService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/MauSacService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/MauSacService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/MoMoPaymentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/MoMoPaymentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/NhanVienService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/NhanVienService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/PhuongTTService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/PhuongTTService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/SanPhamChiTietService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/SanPhamChiTietService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/SanPhamService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/SanPhamService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/SizeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/SizeService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/ThuongHieuService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/ThuongHieuService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/VoucherService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/login/AccountDetailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/Service/login/AccountDetailService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/ChatLieuDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/ChatLieuDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/HoaDonChiTietDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/HoaDonChiTietDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/ImgDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/ImgDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/KhachHangDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/KhachHangDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/KhuyenMaiDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/KhuyenMaiDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/NhanVienDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/NhanVienDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/SanPhamDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/SanPhamDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/ThuongHieuDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/java/com/example/datnspct/dto/ThuongHieuDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/be/src/main/resources/BanQuanAoTT.sql" beforeDir="false" afterPath="$PROJECT_DIR$/be/src/main/resources/BanQuanAoTT.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/fe/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/components/Sidebar.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/components/Sidebar.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/components/user/ProductCard.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/components/user/ProductCard.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/stores/auth.js" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/stores/auth.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/admin/Orders.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/admin/Orders.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/admin/PointOfSale.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/admin/PointOfSale.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/admin/Products.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/admin/Products.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/admin/VoucherSP.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/admin/VoucherSP.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/admin/Vouchers.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/admin/Vouchers.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/forms/ProductForm.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/forms/ProductForm.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/user/CheckoutPage.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/user/CheckoutPage.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/user/OrderSuccessPage.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/user/OrderSuccessPage.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/user/ProductListPage.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/user/ProductListPage.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/user/account/OrderDetailPage.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/user/account/OrderDetailPage.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fe/src/views/user/account/OrderHistoryPage.vue" beforeDir="false" afterPath="$PROJECT_DIR$/fe/src/views/user/account/OrderHistoryPage.vue" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 0
+}]]></component>
+  <component name="ProjectId" id="33YXfocVeM9sc5zc5z5foJ2T6M2" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "dung",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "E:/DATN/huyy"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="2637fe7d-cefd-4756-ae42-faa8fcec272f" name="Changes" comment="" />
+      <created>1759495088023</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1759495088023</updated>
+    </task>
+    <servers />
+  </component>
+</project>

@@ -1,4 +1,4 @@
-package com.example.datnspct.Model;
+package com.example.datnspct.Entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,17 +21,23 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Getter
 @Setter
+//CREATE TABLE GioHangCT (
+//        IdGHCT INT IDENTITY(1,1) PRIMARY KEY,
+//        IdGH INT NOT NULL,
+//        IdSPCT INT NOT NULL,
+//        SoLuong INT NOT NULL,
+//        DonGia DECIMAL(18,2) NOT NULL,
+//        FOREIGN KEY (IdGH) REFERENCES GioHang(IdGH),
+//        FOREIGN KEY (IdSPCT) REFERENCES SanPhamCT(IdSPCT)
+//        );
 public class GioHangCT {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "IdGHCT")
     private Integer idGHCT;
 
     @ManyToOne
     @JoinColumn(name = "IdGH", referencedColumnName = "IdGH")
     private GioHang gioHang;
-
-
 
     @ManyToOne
     @JoinColumn(name = "IdSPCT", referencedColumnName = "IdSPCT")

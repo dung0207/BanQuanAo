@@ -8,9 +8,9 @@
       </el-button>
     </div>
 
-    <!-- Thanh tìm kiếm -->
+    <!-- Thanh tìm kiếm và bộ lọc trạng thái -->
     <div class="card shadow-sm mb-4">
-      <div class="card-body">
+      <div class="card-body d-flex align-items-center gap-3">
         <el-input
           v-model="searchQuery"
           placeholder="Tìm kiếm theo tên hoặc mã sản phẩm..."
@@ -18,6 +18,16 @@
           @input="debouncedSearch"
           class="w-50"
         />
+        <el-select
+          v-model="statusFilter"
+          placeholder="Lọc theo trạng thái"
+          clearable
+          style="width: 200px"
+          @change="debouncedSearch"
+        >
+          <el-option label="Đang bán" :value="true" />
+          <el-option label="Ngừng bán" :value="false" />
+        </el-select>
       </div>
     </div>
 
@@ -32,27 +42,10 @@
             stripe
             :default-sort="{ prop: 'ngayTao', order: 'descending' }"
           >
-            <el-table-column label="Mã sản phẩm" prop="maSP" width="120" sortable />
-            <el-table-column label="Ảnh" width="100">
-              <template #default="scope">
-                <el-image
-                  v-if="scope.row.imageLink"
-                  :src="scope.row.imageLink"
-                  class="product-thumbnail"
-                  fit="cover"
-                  :preview-src-list="[scope.row.imageLink]"
-                />
-                <span v-else class="text-muted">Chưa có ảnh</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="Tên sản phẩm" prop="tenSP" sortable>
+            <el-table-column label="Mã sản phẩm" prop="maSP" width="120" />
+            <el-table-column label="Tên sản phẩm" prop="tenSP">
               <template #default="scope">
                 <span class="fw-bold">{{ scope.row.tenSP }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="Giá trung bình" prop="gia" width="120" sortable>
-              <template #default="scope">
-                {{ formatPrice(scope.row.gia) || 'N/A' }}
               </template>
             </el-table-column>
             <el-table-column label="Mô tả" prop="moTa">
@@ -60,12 +53,12 @@
                 {{ scope.row.moTa || 'N/A' }}
               </template>
             </el-table-column>
-            <el-table-column label="Ngày tạo" prop="ngayTao" width="150" sortable>
+            <el-table-column label="Ngày tạo" prop="ngayTao" width="150">
               <template #default="scope">
                 {{ formatDate(scope.row.ngayTao) }}
               </template>
             </el-table-column>
-            <el-table-column label="Số lượng" prop="tongSoLuongSanPham" width="120" sortable />
+            <el-table-column label="Số lượng" prop="tongSoLuongSanPham" width="120" />
             <el-table-column label="Trạng thái" width="120">
               <template #default="scope">
                 <el-tag :type="scope.row.trangThai ? 'success' : 'danger'">
@@ -83,7 +76,7 @@
                   <i class="fas fa-edit"></i>
                 </router-link>
                 <el-button
-                  type="text"
+                  type="link"
                   class="text-danger p-1"
                   title="Xóa"
                   @click="confirmDelete(scope.row)"
@@ -159,9 +152,9 @@
           >
             <el-option
               v-for="item in thuongHieuList"
-              :key="item.idThuongHieu"
-              :label="item.tenThuongHieu"
-              :value="item.idThuongHieu"
+              :key="item.idTH"
+              :label="item.tenTH"
+              :value="item.idTH"
             />
           </el-select>
         </el-form-item>
@@ -174,36 +167,11 @@
           >
             <el-option
               v-for="item in chatLieuList"
-              :key="item.idChatLieu"
-              :label="item.tenChatLieu"
-              :value="item.idChatLieu"
+              :key="item.idCL"
+              :label="item.tenCL"
+              :value="item.idCL"
             />
           </el-select>
-        </el-form-item>
-        <el-form-item label="Ảnh sản phẩm (chọn 1 ảnh)" prop="productImage">
-          <el-upload
-            :auto-upload="false"
-            :on-change="handleProductImageChange"
-            :on-remove="handleProductImageRemove"
-            :file-list="productImage"
-            :limit="1"
-            accept="image/*"
-            :before-upload="beforeUpload"
-          >
-            <el-button type="primary">Chọn ảnh</el-button>
-            <template #tip>
-              <div class="el-upload__tip">Chọn 1 ảnh, kích thước < 5MB.</div>
-            </template>
-          </el-upload>
-          <div class="thumbnail-list mt-2" v-if="productImage.length > 0">
-            <el-image
-              :src="productImage[0].url"
-              class="thumbnail-item"
-              fit="cover"
-              :preview-src-list="[productImage[0].url]"
-            />
-          </div>
-          <div v-else class="no-image">Chưa chọn ảnh</div>
         </el-form-item>
 
         <!-- Thông tin sản phẩm chi tiết -->
@@ -303,13 +271,13 @@ import _ from 'lodash';
 const products = ref([]);
 const loading = ref(false);
 const searchQuery = ref('');
+const statusFilter = ref(null); // Bộ lọc trạng thái
 const page = ref(1);
 const pageSize = ref(10);
 const totalElements = ref(0);
 const showAddProductModal = ref(false);
 const productForm = ref(null);
 const submitting = ref(false);
-const productImage = ref([]); // Ảnh sản phẩm (chỉ 1 ảnh)
 const detailImages = ref([]); // Ảnh chi tiết (nhiều ảnh)
 
 // Dữ liệu cho combobox
@@ -327,13 +295,11 @@ const loadingSize = ref(false);
 // Khởi tạo form sản phẩm
 const newProduct = ref({
   tenSP: '',
-  gia: null,
   moTa: '',
   trangThai: true,
   idDanhMuc: null,
   idThuongHieu: null,
   idChatLieu: null,
-  imageLink: null,
   sanPhamChiTiet: {
     gia: null,
     soLuong: null,
@@ -343,7 +309,6 @@ const newProduct = ref({
 });
 
 // Danh sách ảnh xem trước
-const previewProductImage = computed(() => productImage.value.map((file) => file.url));
 const previewDetailImages = computed(() => detailImages.value.map((file) => file.url));
 
 // Quy tắc xác thực form
@@ -352,18 +317,6 @@ const rules = ref({
   idDanhMuc: [{ required: true, message: 'Vui lòng chọn danh mục', trigger: 'change' }],
   idThuongHieu: [{ required: true, message: 'Vui lòng chọn thương hiệu', trigger: 'change' }],
   idChatLieu: [{ required: true, message: 'Vui lòng chọn chất liệu', trigger: 'change' }],
-  productImage: [
-    {
-      validator: (rule, value, callback) => {
-        if (productImage.value.length === 0) {
-          callback(new Error('Vui lòng chọn một ảnh cho sản phẩm'));
-        } else {
-          callback();
-        }
-      },
-      trigger: 'change',
-    },
-  ],
   detailImages: [
     {
       validator: (rule, value, callback) => {
@@ -402,22 +355,6 @@ const formatDate = (date) => {
 const formatPrice = (price) => {
   if (!price) return 'N/A';
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
-};
-
-// Xử lý chọn ảnh sản phẩm
-const handleProductImageChange = (file, fileList) => {
-  productImage.value = fileList.map((item) => ({
-    raw: item.raw,
-    url: URL.createObjectURL(item.raw),
-  }));
-};
-
-// Xử lý xóa ảnh sản phẩm
-const handleProductImageRemove = (file, fileList) => {
-  productImage.value = fileList.map((item) => ({
-    raw: item.raw,
-    url: URL.createObjectURL(item.raw),
-  }));
 };
 
 // Xử lý chọn ảnh chi tiết
@@ -461,6 +398,7 @@ const fetchProducts = async () => {
         page: page.value - 1,
         size: pageSize.value,
         tenSP: searchQuery.value || '',
+        status: statusFilter.value, // Thêm tham số status
       },
     });
     products.value = response.data.content || [];
@@ -548,13 +486,11 @@ const openAddProductModal = () => {
   showAddProductModal.value = true;
   newProduct.value = {
     tenSP: '',
-    gia: null,
     moTa: '',
     trangThai: true,
     idDanhMuc: null,
     idThuongHieu: null,
     idChatLieu: null,
-    imageLink: null,
     sanPhamChiTiet: {
       gia: null,
       soLuong: null,
@@ -562,7 +498,6 @@ const openAddProductModal = () => {
       idSize: null,
     },
   };
-  productImage.value = [];
   detailImages.value = [];
   Promise.all([
     fetchDanhMuc(),
@@ -577,17 +512,14 @@ const openAddProductModal = () => {
 const handleCloseAddModal = () => {
   showAddProductModal.value = false;
   productForm.value?.resetFields();
-  productImage.value = [];
   detailImages.value = [];
   newProduct.value = {
     tenSP: '',
-    gia: null,
     moTa: '',
     trangThai: true,
     idDanhMuc: null,
     idThuongHieu: null,
     idChatLieu: null,
-    imageLink: null,
     sanPhamChiTiet: {
       gia: null,
       soLuong: null,
@@ -605,14 +537,6 @@ const submitProduct = async () => {
         ElMessage.error('Vui lòng kiểm tra lại thông tin sản phẩm.');
         return;
       }
-      if (productImage.value.length === 0) {
-        ElMessage.error('Vui lòng chọn một ảnh cho sản phẩm.');
-        return;
-      }
-      if (detailImages.value.length === 0) {
-        ElMessage.error('Vui lòng chọn ít nhất một ảnh chi tiết.');
-        return;
-      }
 
       await ElMessageBox.confirm(
         'Bạn có chắc chắn muốn thêm sản phẩm này?',
@@ -621,8 +545,7 @@ const submitProduct = async () => {
       );
       submitting.value = true;
 
-      // Tạo FormData cho SanPham
-      const sanPhamFormData = new FormData();
+      // Tạo dữ liệu cho SanPham
       const sanPhamDTO = {
         tenSP: newProduct.value.tenSP,
         moTa: newProduct.value.moTa,
@@ -632,15 +555,10 @@ const submitProduct = async () => {
         idChatLieu: newProduct.value.idChatLieu,
       };
       console.log('SanPhamDTO before sending:', sanPhamDTO);
-      sanPhamFormData.append('data', new Blob([JSON.stringify(sanPhamDTO)], { type: 'application/json' }));
-      if (productImage.value.length > 0) {
-        sanPhamFormData.append('imageFile', productImage.value[0].raw);
-      }
-      console.log('SanPham FormData entries:', [...sanPhamFormData.entries()]);
 
-      // Tạo sản phẩm
-      const sanPhamResponse = await axios.post('http://localhost:8080/admin/api/san-pham', sanPhamFormData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      // Gửi API tạo SanPham
+      const sanPhamResponse = await axios.post('http://localhost:8080/admin/api/san-pham', sanPhamDTO, {
+        headers: { 'Content-Type': 'application/json' },
       });
 
       // Tạo FormData cho SanPhamChiTiet
@@ -653,13 +571,12 @@ const submitProduct = async () => {
         idSize: newProduct.value.sanPhamChiTiet.idSize,
       };
       chiTietFormData.append('data', new Blob([JSON.stringify(chiTietDTO)], { type: 'application/json' }));
-      console.log('Detail Images before sending:', detailImages.value);
       detailImages.value.forEach((image) => {
         chiTietFormData.append('imageFiles', image.raw);
       });
       console.log('ChiTiet FormData entries:', [...chiTietFormData.entries()]);
 
-      // Tạo sản phẩm chi tiết
+      // Gửi API tạo SanPhamChiTiet
       await axios.post('http://localhost:8080/admin/api/sanphamchitiet', chiTietFormData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
@@ -724,20 +641,11 @@ onMounted(fetchProducts);
 .container-fluid {
   padding: 20px;
 }
-
-.product-table .product-thumbnail {
-  width: 60px;
-  height: 60px;
-  border-radius: 4px;
-  object-fit: cover;
-}
-
 .thumbnail-list {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
-
 .thumbnail-item {
   width: 80px;
   height: 80px;
@@ -746,16 +654,13 @@ onMounted(fetchProducts);
   object-fit: cover;
   cursor: pointer;
 }
-
 .thumbnail-item:hover {
   border-color: #409eff;
 }
-
 .no-image {
   color: #999;
   font-style: italic;
 }
-
 .dialog-footer {
   display: flex;
   justify-content: flex-end;

@@ -1,6 +1,6 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.ThuongHieu;
+import com.example.datnspct.Entity.ThuongHieu;
 import com.example.datnspct.Repository.ThuongHieuRepository;
 import com.example.datnspct.dto.ThuongHieuDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +24,9 @@ public class ThuongHieuService {
     // Entity -> DTO
     private ThuongHieuDTO toDTO(ThuongHieu entity) {
         ThuongHieuDTO dto = new ThuongHieuDTO();
-        dto.setIdThuongHieu(entity.getIdThuongHieu());
-        dto.setMaThuongHieu(entity.getMaThuongHieu());
-        dto.setTenThuongHieu(entity.getTenThuongHieu());
+        dto.setIdTH(entity.getIdTH());
+        dto.setMaTH(entity.getMaTH());
+        dto.setTenTH(entity.getTenTH());
         dto.setTrangThai(entity.getTrangThai());
         return dto;
     }
@@ -34,8 +34,8 @@ public class ThuongHieuService {
     // DTO -> Entity
     private ThuongHieu toEntity(ThuongHieuDTO dto) {
         ThuongHieu entity = new ThuongHieu();
-        entity.setIdThuongHieu(dto.getIdThuongHieu());
-        entity.setTenThuongHieu(dto.getTenThuongHieu());
+        entity.setIdTH(dto.getIdTH());
+        entity.setTenTH(dto.getTenTH());
         entity.setTrangThai(dto.getTrangThai());
         return entity;
     }
@@ -43,7 +43,7 @@ public class ThuongHieuService {
     // Tạo mới
     public ThuongHieuDTO create(ThuongHieuDTO dto) {
         ThuongHieu entity = toEntity(dto);
-        entity.setMaThuongHieu(generateMaThuongHieu()); // Tự động sinh mã
+        entity.setMaTH(generateMaThuongHieu()); // Tự động sinh mã
         entity.setTrangThai(true);
         ThuongHieu saved = repository.save(entity);
         return toDTO(saved);
@@ -65,7 +65,7 @@ public class ThuongHieuService {
     public ThuongHieuDTO update(Integer id, ThuongHieuDTO dto) {
         ThuongHieu entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy thương hiệu"));
-        entity.setTenThuongHieu(dto.getTenThuongHieu()); // Chỉ cập nhật tên
+        entity.setTenTH(dto.getTenTH()); // Chỉ cập nhật tên
         entity.setTrangThai(dto.getTrangThai());
         ThuongHieu updated = repository.save(entity);
         return toDTO(updated);

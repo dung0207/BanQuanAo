@@ -1,6 +1,7 @@
 package com.example.datnspct.Controller.client;
 
 import com.example.datnspct.Service.SanPhamChiTietService;
+import com.example.datnspct.dto.ImgDTO;
 import com.example.datnspct.dto.SanPhamChiTietDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -57,5 +58,14 @@ public class SanPhamChiTietClientController {
         Page<SanPhamChiTietDTO> result = sanPhamChiTietService.findWithFilters(
                 keyword, mauSac, tenSize, minPrice, maxPrice, pageable);
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/representative-image/{idSP}")
+    public ResponseEntity<ImgDTO> getRepresentativeImage(@PathVariable Integer idSP) {
+        ImgDTO representativeImage = sanPhamChiTietService.getRepresentativeImage(idSP);
+        if (representativeImage == null) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(representativeImage);
     }
 }

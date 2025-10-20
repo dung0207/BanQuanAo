@@ -1,6 +1,6 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.ThuongHieu;
+import com.example.datnspct.Entity.ThuongHieu;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

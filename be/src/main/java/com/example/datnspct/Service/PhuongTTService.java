@@ -1,6 +1,6 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.PhuongTT;
+import com.example.datnspct.Entity.PhuongTT;
 import com.example.datnspct.Repository.PhuongThucThanhToanRepository;
 import com.example.datnspct.dto.PhuongTTDTO;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,4 +1,4 @@
-package com.example.datnspct.Model;
+package com.example.datnspct.Entity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -25,13 +25,22 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
+//CREATE TABLE GioHang (
+//        IdGH INT IDENTITY(1,1) PRIMARY KEY,
+//        MaGH VARCHAR(50) UNIQUE NOT NULL,
+//        IdKH INT NOT NULL,
+//        TrangThai BIT DEFAULT 1,
+//        NgayTao DATETIME DEFAULT GETDATE(),
+//        NgaySua DATETIME NULL,
+//        FOREIGN KEY (IdKH) REFERENCES KhachHang(IdKH)
+//        );
 public class GioHang {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "IdGH")
     private Integer idGH;
 
-    @Column(name = "MaGH", length = 50)
+    @Column(name = "MaGH")
     private String maGH;
 
     @ManyToOne
@@ -46,10 +55,6 @@ public class GioHang {
 
     @Column(name = "NgaySua")
     private LocalDateTime ngaySua;
-
-    @ManyToOne
-    @JoinColumn(name = "IdTK", referencedColumnName = "IdTK")
-    private TaiKhoan taiKhoan;
 
     @OneToMany(mappedBy = "gioHang", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<GioHangCT> gioHangChiTiets;

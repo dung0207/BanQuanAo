@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatLieuDTO {
-    private Integer idChatLieu;
-    private String maChatLieu;
-    private String tenChatLieu;
+    private Integer idCL;
+    private String maCL;
+    private String tenCL;
     private Boolean trangThai;
 } 

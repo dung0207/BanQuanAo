@@ -1,4 +1,5 @@
-package com.example.datnspct.Model;
+package com.example.datnspct.Entity;
+
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,42 +24,34 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class HoaDonChiTiet {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "IdHDCT")
     private Integer idHDCT;
 
+    // Quan hệ với HoaDon
     @ManyToOne
-    @JoinColumn(name = "IdSPCT", referencedColumnName = "IdSPCT")
-    private SanPhamChiTiet sanPhamct;
-
-    @ManyToOne
-    @JoinColumn(name = "IdHD", referencedColumnName = "IdHD")
+    @JoinColumn(name = "IdHD", nullable = false)
     private HoaDon hoaDon;
 
-    @Column(name = "SoLuong")
+    // Quan hệ với SanPhamCT
+    @ManyToOne
+    @JoinColumn(name = "IdSPCT", nullable = false)
+    private SanPhamChiTiet sanPhamCT;
+
+    @Column(name = "SoLuong", nullable = false)
     private Integer soLuong;
 
-    @Column(name = "DonGia", precision = 18, scale = 2)
+    @Column(name = "DonGia", precision = 18, scale = 2, nullable = false)
     private BigDecimal donGia;
+
+    @Column(name = "ThanhTien", precision = 18, scale = 2, nullable = false)
+    private BigDecimal thanhTien;
 
     @Column(name = "NgayTao")
     private LocalDateTime ngayTao;
 
     @Column(name = "NgaySua")
     private LocalDateTime ngaySua;
-
-    @Column(name = "ThanhTien", nullable = false)
-    private BigDecimal thanhTien;
-
-    @ManyToOne
-    @JoinColumn(name = "IdPT", referencedColumnName = "IdPT")
-    private PhuongTT phuongThucThanhToan;
-
-    @Column(name = "idVoucher") // Thêm cột này
-    private Integer idVoucher; // ID của voucher cho sản phẩm chi tiết
-
-    @ManyToOne
-    @JoinColumn(name = "idVoucher", insertable = false, updatable = false)
-    private Voucher voucher; // Quan hệ với Voucher (nếu cần)
 }

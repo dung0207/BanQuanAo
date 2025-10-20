@@ -1,8 +1,8 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.DiaChiKhachHang;
-import com.example.datnspct.Model.KhachHang;
-import com.example.datnspct.Model.TaiKhoan;
+import com.example.datnspct.Entity.DiaChiKhachHang;
+import com.example.datnspct.Entity.KhachHang;
+import com.example.datnspct.Entity.TaiKhoan;
 import com.example.datnspct.Repository.DiaChiKhachHangRepository;
 import com.example.datnspct.Repository.KhachHangRepository;
 import com.example.datnspct.Repository.login.TaiKhoanRepository;
@@ -136,18 +136,13 @@ public class KhachHangService {
         // Lưu danh sách địa chỉ nếu có
         if (dto.getDiaChiList() != null && !dto.getDiaChiList().isEmpty()) {
             for (DiaChiKhachHangDTO diaChiDTO : dto.getDiaChiList()) {
-                // Validation các trường bắt buộc của địa chỉ
-                if (diaChiDTO.getDiaChiCuThe() == null || diaChiDTO.getDiaChiCuThe().trim().isEmpty()) {
-                    throw new IllegalArgumentException("Địa chỉ cụ thể là bắt buộc");
+                // Chỉ lưu địa chỉ nếu có đầy đủ thông tin
+                if (diaChiDTO.getDiaChiCuThe() != null && !diaChiDTO.getDiaChiCuThe().trim().isEmpty() &&
+                    diaChiDTO.getTinhThanh() != null && !diaChiDTO.getTinhThanh().trim().isEmpty() &&
+                    diaChiDTO.getPhuongXa() != null && !diaChiDTO.getPhuongXa().trim().isEmpty()) {
+                    DiaChiKhachHang diaChi = chuyenDiaChiSangEntity(diaChiDTO, khachHangDaLuu);
+                    diaChiKhachHangRepository.save(diaChi);
                 }
-                if (diaChiDTO.getTinhThanh() == null || diaChiDTO.getTinhThanh().trim().isEmpty()) {
-                    throw new IllegalArgumentException("Tỉnh/Thành là bắt buộc");
-                }
-                if (diaChiDTO.getPhuongXa() == null || diaChiDTO.getPhuongXa().trim().isEmpty()) {
-                    throw new IllegalArgumentException("Phường/Xã là bắt buộc");
-                }
-                DiaChiKhachHang diaChi = chuyenDiaChiSangEntity(diaChiDTO, khachHangDaLuu);
-                diaChiKhachHangRepository.save(diaChi);
             }
         }
 

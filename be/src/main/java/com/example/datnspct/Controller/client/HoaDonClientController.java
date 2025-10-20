@@ -5,6 +5,8 @@ import com.example.datnspct.dto.HoaDonDTO;
 import com.example.datnspct.dto.OrderRequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -72,7 +74,6 @@ public class HoaDonClientController {
             dto.setIdHD(hoaDon.getIdHD());
             dto.setMaHD(hoaDon.getMaHD());
             dto.setIdNhanVien(hoaDon.getIdNhanVien());
-            dto.setNgayTao(hoaDon.getNgayTao());
             dto.setNgaySua(hoaDon.getNgaySua());
             dto.setTongTien(hoaDon.getTongTien());
             dto.setTrangThai(hoaDon.getTrangThai());
@@ -81,6 +82,26 @@ public class HoaDonClientController {
             return ResponseEntity.badRequest().body(new ErrorResponse("Lỗi khi tạo hóa đơn", Arrays.asList(e.getMessage().split("; "))));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Lỗi không xác định", Arrays.asList(e.getMessage())));
+        }
+    }
+
+    @GetMapping("/khach-hang/{idKH}")
+    public ResponseEntity<?> getHoaDonByKhachHang(@PathVariable Integer idKH) {
+        try {
+            List<HoaDonDTO> hoaDons = hoaDonService.getHoaDonByKhachHang(idKH);
+            return ResponseEntity.ok(hoaDons);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Lỗi khi lấy danh sách hóa đơn", Arrays.asList(e.getMessage())));
+        }
+    }
+
+    @GetMapping("/{idHD}")
+    public ResponseEntity<?> getHoaDonById(@PathVariable Integer idHD) {
+        try {
+            HoaDonDTO hoaDon = hoaDonService.getHoaDonById(idHD);
+            return ResponseEntity.ok(hoaDon);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("Lỗi khi lấy chi tiết hóa đơn", Arrays.asList(e.getMessage())));
         }
     }
 

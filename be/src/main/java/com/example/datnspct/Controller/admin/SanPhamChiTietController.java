@@ -77,6 +77,12 @@ public class SanPhamChiTietController {
         return ResponseEntity.ok(variants);
     }
 
+    @GetMapping("/bySanPhamQL/{idSP}")
+    public ResponseEntity<List<SanPhamChiTietDTO>> laySanPhamChiTietTheoSanPhamQL(@PathVariable Integer idSP) {
+        List<SanPhamChiTietDTO> variants = sanPhamChiTietService.laySanPhamChiTietTheoSanPhamQL(idSP);
+        return ResponseEntity.ok(variants);
+    }
+
     @GetMapping
     public ResponseEntity<List<SanPhamChiTietDTO>> layTatCaSanPhamChiTiet() {
         List<SanPhamChiTietDTO> sanPhamChiTietDTOs = sanPhamChiTietService.layTatCaSanPhamChiTiet();
@@ -112,6 +118,21 @@ public class SanPhamChiTietController {
     public ResponseEntity<Void> xoaSanPhamChiTiet(@PathVariable Integer id) {
         sanPhamChiTietService.xoaSanPhamChiTiet(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Endpoint đơn giản để cập nhật số lượng sản phẩm
+    @PutMapping("/{id}/quantity")
+    public ResponseEntity<String> capNhatSoLuong(@PathVariable Integer id, @RequestBody Map<String, Integer> request) {
+        try {
+            Integer soLuong = request.get("soLuong");
+            if (soLuong == null) {
+                return ResponseEntity.badRequest().body("Số lượng không được để trống");
+            }
+            sanPhamChiTietService.capNhatSoLuong(id, soLuong);
+            return ResponseEntity.ok("Cập nhật số lượng thành công");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+        }
     }
 
     @GetMapping("/filter")

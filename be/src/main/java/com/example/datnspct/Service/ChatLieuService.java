@@ -1,6 +1,6 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.ChatLieu;
+import com.example.datnspct.Entity.ChatLieu;
 import com.example.datnspct.Repository.ChatLieuRepository;
 import com.example.datnspct.dto.ChatLieuDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +24,9 @@ public class ChatLieuService {
     // Entity -> DTO
     private ChatLieuDTO toDTO(ChatLieu entity) {
         ChatLieuDTO dto = new ChatLieuDTO();
-        dto.setIdChatLieu(entity.getIdChatLieu());
-        dto.setMaChatLieu(entity.getMaChatLieu());
-        dto.setTenChatLieu(entity.getTenChatLieu());
+        dto.setIdCL(entity.getIdCL());
+        dto.setMaCL(entity.getMaCL());
+        dto.setTenCL(entity.getTenCL());
         dto.setTrangThai(entity.getTrangThai());
         return dto;
     }
@@ -34,8 +34,8 @@ public class ChatLieuService {
     // DTO -> Entity
     private ChatLieu toEntity(ChatLieuDTO dto) {
         ChatLieu entity = new ChatLieu();
-        entity.setIdChatLieu(dto.getIdChatLieu());
-        entity.setTenChatLieu(dto.getTenChatLieu());
+        entity.setIdCL(dto.getIdCL());
+        entity.setTenCL(dto.getTenCL());
         entity.setTrangThai(dto.getTrangThai());
         return entity;
     }
@@ -43,7 +43,7 @@ public class ChatLieuService {
     // Tạo mới
     public ChatLieuDTO create(ChatLieuDTO dto) {
         ChatLieu entity = toEntity(dto);
-        entity.setMaChatLieu(generateMaChatLieu()); // Tự động sinh mã
+        entity.setMaCL(generateMaChatLieu()); // Tự động sinh mã
         entity.setTrangThai(true);
         ChatLieu saved = repository.save(entity);
         return toDTO(saved);
@@ -65,7 +65,7 @@ public class ChatLieuService {
     public ChatLieuDTO update(Integer id, ChatLieuDTO dto) {
         ChatLieu entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chất liệu"));
-        entity.setTenChatLieu(dto.getTenChatLieu()); // Chỉ cập nhật tên
+        entity.setTenCL(dto.getTenCL()); // Chỉ cập nhật tên
         entity.setTrangThai(dto.getTrangThai());
         ChatLieu updated = repository.save(entity);
         return toDTO(updated);

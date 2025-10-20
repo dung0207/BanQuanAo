@@ -1,13 +1,12 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.Img;
+import com.example.datnspct.Entity.Img;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface ImgRepository extends JpaRepository<Img, Integer> {
@@ -18,4 +17,10 @@ public interface ImgRepository extends JpaRepository<Img, Integer> {
     Img findFirstBySanPhamChiTietId(@Param("idSPCT") Integer idSPCT);
 
     void deleteBySanPhamChiTietId(Integer idSPCT);
+
+
+    @Query("SELECT i FROM Img i WHERE i.sanPhamChiTiet.id = :idSPCT AND i.daiDien = true")
+    Img findBySanPhamChiTietIdAndDaiDien(Integer idSPCT, boolean daiDien);
+
+
 }

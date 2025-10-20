@@ -17,6 +17,7 @@ public class HoaDonChiTietDTO {
     private Integer idHD;
     private Integer idCtSanPham;
     private Integer idSP;
+    private Integer maKMSP;
     private String maSPCT;
     private String tenSanPham;
     private String tenSize;
@@ -31,5 +32,4 @@ public class HoaDonChiTietDTO {
     private Boolean trangThai;
     private LocalDateTime ngayTao;
     private LocalDateTime ngaySua;
-    private Integer idVoucher;
 }

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,9 +34,19 @@ public class HoaDonController {
 
     // Create
     @PostMapping
-    public ResponseEntity<HoaDonDTO> createHoaDon(@RequestBody HoaDonDTO hoaDonDTO) {
-        HoaDonDTO createdHoaDon = hoaDonService.createHoaDon(hoaDonDTO);
-        return ResponseEntity.ok(createdHoaDon);
+    public ResponseEntity<?> createHoaDon(@RequestBody HoaDonDTO hoaDonDTO) {
+        try {
+            System.out.println("Nhận yêu cầu tạo hóa đơn: " + hoaDonDTO);
+            HoaDonDTO createdHoaDon = hoaDonService.createHoaDonTaiQuay(hoaDonDTO);
+            return ResponseEntity.ok(createdHoaDon);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tạo hóa đơn: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Lỗi hệ thống: " + e.getMessage()));
+        }
     }
 
     // Read (Get by ID)

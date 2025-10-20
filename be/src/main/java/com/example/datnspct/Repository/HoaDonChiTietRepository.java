@@ -1,6 +1,6 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.HoaDonChiTiet;
+import com.example.datnspct.Entity.HoaDonChiTiet;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,7 +20,7 @@ public interface HoaDonChiTietRepository extends JpaRepository<HoaDonChiTiet, In
     // Top sản phẩm bán chạy (tổng)
     @Query("SELECT sp.tenSP, SUM(hdct.soLuong), SUM(hdct.thanhTien) " +
            "FROM HoaDonChiTiet hdct " +
-           "JOIN hdct.sanPhamct spct " +
+           "JOIN hdct.sanPhamCT spct " +
            "JOIN spct.sanPham sp " +
            "JOIN hdct.hoaDon hd " +
            "WHERE hd.trangThai = 'Hoàn thành' " +
@@ -31,7 +31,7 @@ public interface HoaDonChiTietRepository extends JpaRepository<HoaDonChiTiet, In
     // Sản phẩm bán chạy trong khoảng thời gian
     @Query("SELECT sp.tenSP, SUM(hdct.soLuong), SUM(hdct.thanhTien) " +
            "FROM HoaDonChiTiet hdct " +
-           "JOIN hdct.sanPhamct spct " +
+           "JOIN hdct.sanPhamCT spct " +
            "JOIN spct.sanPham sp " +
            "JOIN hdct.hoaDon hd " +
            "WHERE hd.trangThai = 'Hoàn thành' " +
@@ -44,7 +44,7 @@ public interface HoaDonChiTietRepository extends JpaRepository<HoaDonChiTiet, In
     // Thống kê theo danh mục (join qua SanPham vì SanPhamChiTiet không trực tiếp có danhMuc)
     @Query("SELECT dm.tenDM, SUM(hdct.soLuong), SUM(hdct.thanhTien) " +
            "FROM HoaDonChiTiet hdct " +
-           "JOIN hdct.sanPhamct spct " +
+           "JOIN hdct.sanPhamCT spct " +
            "JOIN spct.sanPham sp " +
            "JOIN sp.danhMuc dm " +
            "JOIN hdct.hoaDon hd " +
@@ -54,4 +54,6 @@ public interface HoaDonChiTietRepository extends JpaRepository<HoaDonChiTiet, In
            "ORDER BY SUM(hdct.soLuong) DESC")
     List<Object[]> findThongKeTheoDanhMuc(@Param("fromDate") LocalDateTime fromDate, 
                                           @Param("toDate") LocalDateTime toDate);
+
+    void deleteByHoaDonIdHD(Integer idHD); // Changed from deleteByHoaDonId to deleteByHoaDonIdHD
 }

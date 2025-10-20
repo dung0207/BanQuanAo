@@ -1,6 +1,5 @@
 package com.example.datnspct.Controller.admin;
 
-import com.example.datnspct.Model.KhachHang;
 import com.example.datnspct.Repository.KhachHangRepository;
 import com.example.datnspct.Service.KhachHangService;
 import com.example.datnspct.dto.KhachHangDTO;
@@ -18,10 +17,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
+import jakarta.validation.ConstraintViolationException;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/admin/api/khachhang")
@@ -35,7 +37,7 @@ public class KhachHangController {
 
     // Tạo mới
     @PostMapping
-    public ResponseEntity<KhachHangDTO> taoKhachHang(@RequestBody KhachHangDTO khachHangDTO) {
+    public ResponseEntity<KhachHangDTO> taoKhachHang(@Valid @RequestBody KhachHangDTO khachHangDTO) {
         KhachHangDTO khachHangDaTao = khachHangService.taoKhachHang(khachHangDTO);
         return ResponseEntity.ok(khachHangDaTao);
     }
@@ -82,7 +84,7 @@ public class KhachHangController {
 
     // Cập nhật
     @PutMapping("/{id}")
-    public ResponseEntity<KhachHangDTO> capNhatKhachHang(@PathVariable Integer id, @RequestBody KhachHangDTO khachHangDTO) {
+    public ResponseEntity<KhachHangDTO> capNhatKhachHang(@PathVariable Integer id, @Valid @RequestBody KhachHangDTO khachHangDTO) {
         KhachHangDTO khachHangDaCapNhat = khachHangService.capNhatKhachHang(id, khachHangDTO);
         return ResponseEntity.ok(khachHangDaCapNhat);
     }
@@ -92,5 +94,24 @@ public class KhachHangController {
     public ResponseEntity<Void> xoaKhachHang(@PathVariable Integer id) {
         khachHangService.xoaKhachHang(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Exception handler cho validation errors
+    @org.springframework.web.bind.annotation.ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error -> 
+            errors.put(error.getField(), error.getDefaultMessage())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, String>> handleConstraintViolationException(ConstraintViolationException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getConstraintViolations().forEach(violation -> 
+            errors.put(violation.getPropertyPath().toString(), violation.getMessage())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 }

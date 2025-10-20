@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <!-- Header của trang -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="h3 mb-0 text-gray-800">Quản lý Voucher Sản phẩm</h1>
+      <h1 class="h3 mb-0 text-gray-800">Quản lý phiếu giảm giá Sản phẩm</h1>
       <button class="btn btn-primary" @click="openCreateVoucherModal">
         <i class="fas fa-plus me-2"></i>Thêm voucher mới
       </button>
@@ -23,7 +23,6 @@
             <select id="statusFilter" class="form-select" v-model="filterStatus">
               <option value="all">Tất cả</option>
               <option value="active">Đang hoạt động</option>
-              <option value="upcoming">Sắp diễn ra</option>
               <option value="expired">Đã hết hạn</option>
             </select>
           </div>
@@ -38,14 +37,14 @@
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th>Mã Voucher</th>
-                <th>Tên Voucher</th>
+                <th>Mã phiếu</th>
+                <th>Tên phiếu</th>
                 <th>Giá trị</th>
                 <th>Giảm tối đa</th>
                 <th>Đơn giá khi giảm</th>
                 <th>Giá giảm</th>
                 <th>Số lượng</th>
-                <th>Sản phẩm chi tiết áp dụng</th>
+                <th>Sản phẩm áp dụng</th>
                 <th>Hiệu lực</th>
                 <th>Trạng thái</th>
                 <th>Hành động</th>
@@ -88,7 +87,7 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Thêm Voucher Mới</h5>
+            <h5 class="modal-title">Thêm Mới</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">

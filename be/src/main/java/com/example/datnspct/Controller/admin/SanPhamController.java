@@ -15,7 +15,6 @@ import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -41,10 +40,8 @@ public class SanPhamController {
                 .body(Map.of("error", "Lỗi khi xử lý ảnh: " + e.getMessage()));
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<SanPhamDTO> taoSanPham(
-            @RequestPart("data") SanPhamDTO sanPhamDTO,
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) throws IOException {
+    @PostMapping
+    public ResponseEntity<SanPhamDTO> taoSanPham(@RequestBody SanPhamDTO sanPhamDTO) {
         // Validation các trường bắt buộc
         if (sanPhamDTO.getTenSP() == null || sanPhamDTO.getTenSP().trim().isEmpty()) {
             throw new IllegalArgumentException("Tên sản phẩm không được để trống");
@@ -58,16 +55,6 @@ public class SanPhamController {
         if (sanPhamDTO.getIdChatLieu() == null) {
             throw new IllegalArgumentException("Chất liệu không được để trống");
         }
-        if (imageFile == null || imageFile.isEmpty()) {
-            throw new IllegalArgumentException("Ảnh sản phẩm là bắt buộc khi tạo mới");
-        }
-
-        // Tải ảnh lên Cloudinary
-        Map uploadResult = cloudinary.uploader().upload(imageFile.getBytes(), ObjectUtils.asMap(
-                "resource_type", "image",
-                "folder", "san_pham"
-        ));
-        sanPhamDTO.setImageLink(uploadResult.get("secure_url").toString());
 
         // Không cho phép nhập giá trực tiếp
         sanPhamDTO.setGia(null);
@@ -83,14 +70,11 @@ public class SanPhamController {
             @RequestParam(required = false) Boolean status,
             @RequestParam(name = "danhMuc", required = false) Integer[] danhMuc,
             @RequestParam(name = "thuongHieu", required = false) Integer[] thuongHieu,
-            @RequestParam(name = "chatLieu", required = false) Integer[] chatLieu,
-            @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice) {
+            @RequestParam(name = "chatLieu", required = false) Integer[] chatLieu) {
         System.out.println("Tham số nhận được: tenSP=" + tenSP + ", danhMuc=" + Arrays.toString(danhMuc) +
-                ", thuongHieu=" + Arrays.toString(thuongHieu) + ", chatLieu=" + Arrays.toString(chatLieu) +
-                ", minPrice=" + minPrice + ", maxPrice=" + maxPrice);
+                ", thuongHieu=" + Arrays.toString(thuongHieu) + ", chatLieu=" + Arrays.toString(chatLieu));
         Pageable pageable = PageRequest.of(page, size);
-        Page<SanPhamDTO> sanPhamPage = sanPhamService.findByFilters(pageable, tenSP, status, danhMuc, thuongHieu, chatLieu, minPrice, maxPrice);
+        Page<SanPhamDTO> sanPhamPage = sanPhamService.findByFilters(pageable, tenSP, status, danhMuc, thuongHieu, chatLieu);
         return ResponseEntity.ok(sanPhamPage);
     }
 
@@ -130,32 +114,6 @@ public class SanPhamController {
 
         // Gán ID sản phẩm từ path variable
         sanPhamDTO.setIdSP(id);
-
-        // Xử lý ảnh
-        if (imageFile != null && !imageFile.isEmpty()) {
-            Map uploadResult = cloudinary.uploader().upload(imageFile.getBytes(), ObjectUtils.asMap(
-                    "resource_type", "image",
-                    "folder", "san_pham"
-            ));
-            sanPhamDTO.setImageLink(uploadResult.get("secure_url").toString());
-            // Xóa ảnh cũ trên Cloudinary nếu có
-            if (deletedImage != null && !deletedImage.isEmpty()) {
-                String publicId = extractPublicIdFromUrl(deletedImage);
-                cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-            }
-        } else if (deletedImage != null && !deletedImage.isEmpty()) {
-            // Nếu xóa ảnh hiện tại, đặt imageLink là null (hoặc giá trị mặc định nếu cần)
-            sanPhamDTO.setImageLink(null);
-            String publicId = extractPublicIdFromUrl(deletedImage);
-            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-        } else if (sanPhamDTO.getImageLink() == null || sanPhamDTO.getImageLink().isEmpty()) {
-            // Lấy imageLink hiện tại từ cơ sở dữ liệu nếu không có ảnh mới và imageLink từ DTO là null
-            SanPhamDTO existingSanPham = sanPhamService.laySanPhamTheoId(id);
-            if (existingSanPham == null || existingSanPham.getImageLink() == null || existingSanPham.getImageLink().isEmpty()) {
-                throw new IllegalArgumentException("Ảnh sản phẩm là bắt buộc");
-            }
-            sanPhamDTO.setImageLink(existingSanPham.getImageLink());
-        }
 
         // Không cho phép nhập giá trực tiếp
         sanPhamDTO.setGia(null);

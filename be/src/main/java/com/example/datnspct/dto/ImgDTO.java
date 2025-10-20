@@ -13,4 +13,5 @@ public class ImgDTO {
     private String link;
     private String name;
     private String size;
+    private boolean anhDaiDien;
 } 

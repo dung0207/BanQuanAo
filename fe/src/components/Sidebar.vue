@@ -30,10 +30,10 @@
         <div class="collapse sidebar-submenu" id="vouchersSubmenu">
           <ul class="nav flex-column">
             <li class="nav-item">
-              <router-link to="/admin/vouchers" class="nav-link">Đợt giảm giá</router-link>
+              <router-link to="/admin/vouchers" class="nav-link">Phiếu giảm giá khách hàng</router-link>
             </li>
             <li class="nav-item">
-              <router-link to="/admin/vouchersp" class="nav-link">Phiếu giảm giá</router-link>
+              <router-link to="/admin/vouchersp" class="nav-link">Phiếu giảm giá sản phẩm</router-link>
             </li>
           </ul>
         </div>

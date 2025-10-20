@@ -1,6 +1,6 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.DanhMuc;
+import com.example.datnspct.Entity.DanhMuc;
 import com.example.datnspct.Repository.DanhMucRepository;
 import com.example.datnspct.dto.DanhMucDTO;
 import org.springframework.beans.factory.annotation.Autowired;

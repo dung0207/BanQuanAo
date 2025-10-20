@@ -1,7 +1,7 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.NhanVien;
-import com.example.datnspct.Model.TaiKhoan;
+import com.example.datnspct.Entity.NhanVien;
+import com.example.datnspct.Entity.TaiKhoan;
 import com.example.datnspct.Repository.NhanVienRepository;
 import com.example.datnspct.Repository.login.TaiKhoanRepository;
 import com.example.datnspct.dto.NhanVienDTO;

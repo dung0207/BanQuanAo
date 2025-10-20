@@ -1,6 +1,6 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.MauSac;
+import com.example.datnspct.Entity.MauSac;
 import com.example.datnspct.Repository.MauSacRepository;
 import com.example.datnspct.dto.MauSacDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +24,9 @@ public class MauSacService {
     // Entity -> DTO
     private MauSacDTO toDTO(MauSac entity) {
         MauSacDTO dto = new MauSacDTO();
-        dto.setIdMauSac(entity.getIdMauSac());
-        dto.setMaMauSac(entity.getMaMauSac());
-        dto.setTenMauSac(entity.getTenMauSac());
+        dto.setIdMauSac(entity.getIdMS());
+        dto.setMaMauSac(entity.getMaMS());
+        dto.setTenMauSac(entity.getTenMS());
         dto.setTrangThai(entity.getTrangThai());
         return dto;
     }
@@ -34,8 +34,8 @@ public class MauSacService {
     // DTO -> Entity
     private MauSac toEntity(MauSacDTO dto) {
         MauSac entity = new MauSac();
-        entity.setIdMauSac(dto.getIdMauSac());
-        entity.setTenMauSac(dto.getTenMauSac());
+        entity.setIdMS(dto.getIdMauSac());
+        entity.setTenMS(dto.getTenMauSac());
         entity.setTrangThai(dto.getTrangThai());
         return entity;
     }
@@ -43,7 +43,7 @@ public class MauSacService {
     // Tạo mới
     public MauSacDTO create(MauSacDTO dto) {
         MauSac entity = toEntity(dto);
-        entity.setMaMauSac(generateMaMauSac()); // Tự động sinh mã
+        entity.setMaMS(generateMaMauSac()); // Tự động sinh mã
         entity.setTrangThai(true);
         MauSac saved = repository.save(entity);
         return toDTO(saved);
@@ -65,7 +65,7 @@ public class MauSacService {
     public MauSacDTO update(Integer id, MauSacDTO dto) {
         MauSac entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy màu sắc"));
-        entity.setTenMauSac(dto.getTenMauSac()); // Chỉ cập nhật tên
+        entity.setTenMS(dto.getTenMauSac()); // Chỉ cập nhật tên
         entity.setTrangThai(dto.getTrangThai());
         MauSac updated = repository.save(entity);
         return toDTO(updated);

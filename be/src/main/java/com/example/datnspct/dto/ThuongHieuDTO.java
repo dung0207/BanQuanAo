@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ThuongHieuDTO {
-    private Integer idThuongHieu;
-    private String maThuongHieu;
-    private String tenThuongHieu;
+    private Integer idTH;
+    private String maTH;
+    private String tenTH;
     private Boolean trangThai;
 }

@@ -99,10 +99,15 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
+import { useAuthStore } from '@/stores/auth';
+import axios from 'axios';
 
 const props = defineProps(['id']);
 const orderId = ref(props.id);
 const toast = useToast();
+const auth = useAuthStore();
+
+const API_BASE_URL = 'http://localhost:8080';
 
 const order = ref(null);
 const loading = ref(true);
@@ -155,41 +160,174 @@ const copyOrderId = () => {
     toast.success("Đã sao chép mã đơn hàng!");
 };
 
-// Vòng đời component - Gọi khi component được tạo
-onMounted(async () => {
+// Tải chi tiết đơn hàng từ API
+const loadOrderDetail = async () => {
+    if (!auth.isAuthenticated) {
+        error.value = 'Vui lòng đăng nhập để xem chi tiết đơn hàng';
+        return;
+    }
+
     loading.value = true;
+    error.value = null;
+
     try {
-        // Giả lập gọi API, thay thế bằng axios khi có backend
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        // Dữ liệu mẫu trả về từ API, thay đổi currentStatus để test
+        console.log('loadOrderDetail: Fetching order detail for idHD=', orderId.value);
+        const response = await axios.get(`${API_BASE_URL}/client/api/hoadon/${orderId.value}`, {
+            withCredentials: true
+        });
+
+        console.log('loadOrderDetail: Order detail loaded', response.data);
+        const orderData = response.data;
+
+        // Map dữ liệu từ API sang format frontend
         order.value = {
-            id: '250711S8KVXJU0',
-            currentStatus: 'PROCESSING', // <-- THAY ĐỔI TRẠNG THÁI Ở ĐÂY ĐỂ TEST
-            statusText: 'NGƯỜI GỬI ĐANG CHUẨN BỊ HÀNG',
-            canCancel: true,
-            statusHistory: { 
-                PENDING: '2025-07-11T00:37:00', 
-                PAID: '2025-07-11T00:37:00', 
-                PROCESSING: '2025-07-11T06:53:00'
+            id: orderData.idHD,
+            currentStatus: mapStatusToTimeline(orderData.trangThai),
+            statusText: getStatusText(orderData.trangThai),
+            canCancel: canCancelOrder(orderData.trangThai),
+            statusHistory: {
+                PENDING: orderData.ngayTao,
+                PAID: orderData.ngayTao, // Giả sử thanh toán ngay khi đặt
+                PROCESSING: orderData.ngayTao,
+                SHIPPING: orderData.ngayTao,
+                COMPLETED: orderData.ngayTao
             },
-            customerInfo: { name: 'Hoàng Nghĩa', phone: '(+84) 816169895', address: '239 ngõ 253 đường Xuân Phương, Hà Nội' },
-            products: [{ id: 1, name: 'Áo Thun Năng Động', variant: { color: 'Đen', size: 'M' }, quantity: 1, price: 350000, imageUrl: 'https://picsum.photos/100/100?random=1' }],
-            summary: { subtotal: 350000, shippingFee: 12800, shippingDiscount: 12800, total: 350000 }
+            customerInfo: {
+                name: orderData.khachHang?.tenKH || 'N/A',
+                phone: orderData.khachHang?.sdt || 'N/A',
+                address: getCustomerAddress(orderData.khachHang)
+            },
+            products: orderData.chiTietSanPham?.map(item => ({
+                id: item.idHDCT,
+                name: item.sanPhamct?.sanPham?.tenSP || 'N/A',
+                variant: {
+                    color: item.sanPhamct?.mauSac || 'N/A',
+                    size: item.sanPhamct?.kichThuoc || 'N/A'
+                },
+                quantity: item.soLuong,
+                price: item.donGia,
+                imageUrl: item.sanPhamct?.hinhAnh || 'https://picsum.photos/100/100?random=1'
+            })) || [],
+            summary: {
+                subtotal: orderData.tongTien,
+                shippingFee: 0, // Miễn phí vận chuyển
+                shippingDiscount: 0,
+                total: orderData.tongTien
+            }
         };
-        
-        shippingHistory.value = [
-            { time: '2025-07-11T06:53:00', status: 'Đang được chuẩn bị', description: 'Người gửi đang chuẩn bị hàng', completed: true },
-            { time: '2025-07-11T00:37:00', status: 'Đặt hàng thành công', description: 'Đơn hàng đã được đặt', completed: false }
-        ];
+
+        // Tạo lịch sử vận chuyển dựa trên trạng thái
+        shippingHistory.value = createShippingHistory(orderData);
 
         // Chạy animation sau khi có dữ liệu
         runTimelineAnimation();
-    } catch (err) { 
-        error.value = "Không thể tải chi tiết đơn hàng."; 
-    } finally { 
-        loading.value = false; 
+    } catch (err) {
+        console.error('loadOrderDetail: Error', {
+            message: err.message,
+            response: err.response ? {
+                status: err.response.status,
+                data: err.response.data
+            } : null
+        });
+
+        if (err.response?.status === 404) {
+            error.value = 'Không tìm thấy đơn hàng này.';
+        } else if (err.response?.status === 401 || err.response?.status === 403) {
+            error.value = 'Bạn không có quyền xem đơn hàng này.';
+            auth.logout();
+        } else {
+            error.value = 'Lỗi khi tải chi tiết đơn hàng: ' + (err.response?.data?.message || err.message);
+        }
+    } finally {
+        loading.value = false;
     }
+};
+
+// Map trạng thái từ database sang timeline
+const mapStatusToTimeline = (status) => {
+    switch (status?.toLowerCase()) {
+        case 'chờ xác nhận': return 'PENDING';
+        case 'đã xác nhận': return 'PAID';
+        case 'đang chuẩn bị': return 'PROCESSING';
+        case 'đang giao': return 'SHIPPING';
+        case 'hoàn thành': return 'COMPLETED';
+        case 'đã hủy': return 'CANCELLED';
+        default: return 'PENDING';
+    }
+};
+
+// Lấy text hiển thị trạng thái
+const getStatusText = (status) => {
+    switch (status?.toLowerCase()) {
+        case 'chờ xác nhận': return 'CHỜ XÁC NHẬN';
+        case 'đã xác nhận': return 'ĐÃ XÁC NHẬN';
+        case 'đang chuẩn bị': return 'ĐANG CHUẨN BỊ HÀNG';
+        case 'đang giao': return 'ĐANG VẬN CHUYỂN';
+        case 'hoàn thành': return 'ĐÃ GIAO HÀNG';
+        case 'đã hủy': return 'ĐÃ HỦY';
+        default: return 'CHỜ XÁC NHẬN';
+    }
+};
+
+// Kiểm tra có thể hủy đơn hàng không
+const canCancelOrder = (status) => {
+    return status?.toLowerCase() === 'chờ xác nhận';
+};
+
+// Lấy địa chỉ khách hàng
+const getCustomerAddress = (khachHang) => {
+    if (!khachHang?.diaChiList || khachHang.diaChiList.length === 0) {
+        return 'Chưa có địa chỉ';
+    }
+    const diaChi = khachHang.diaChiList[0];
+    return `${diaChi.diaChiCuThe}, ${diaChi.phuongXa}, ${diaChi.tinhThanh}`;
+};
+
+// Tạo lịch sử vận chuyển
+const createShippingHistory = (orderData) => {
+    const history = [];
+    const status = orderData.trangThai?.toLowerCase();
+    
+    if (status === 'hoàn thành') {
+        history.push({
+            time: orderData.ngayTao,
+            status: 'Đã giao hàng',
+            description: 'Đơn hàng đã được giao thành công',
+            completed: true
+        });
+    }
+    
+    if (status === 'đang giao' || status === 'hoàn thành') {
+        history.push({
+            time: orderData.ngayTao,
+            status: 'Đang vận chuyển',
+            description: 'Đơn hàng đang được vận chuyển',
+            completed: status === 'hoàn thành'
+        });
+    }
+    
+    if (status === 'đang chuẩn bị' || status === 'đang giao' || status === 'hoàn thành') {
+        history.push({
+            time: orderData.ngayTao,
+            status: 'Đang chuẩn bị',
+            description: 'Người bán đang chuẩn bị hàng',
+            completed: status !== 'đang chuẩn bị'
+        });
+    }
+    
+    history.push({
+        time: orderData.ngayTao,
+        status: 'Đặt hàng thành công',
+        description: 'Đơn hàng đã được đặt',
+        completed: true
+    });
+    
+    return history.sort((a, b) => new Date(b.time) - new Date(a.time));
+};
+
+// Vòng đời component - Gọi khi component được tạo
+onMounted(() => {
+    loadOrderDetail();
 });
 </script>
 

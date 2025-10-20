@@ -7,12 +7,12 @@
       <button type="button" class="btn-close" @click="message = ''" aria-label="Close"></button>
     </div>
 
-    <h1 class="h3 mb-4 text-gray-800">Quản lý Khuyến mại</h1>
+    <h1 class="h3 mb-4 text-gray-800">Quản lý phiếu giảm giá khách hàng</h1>
 
     <!-- Bộ lọc trạng thái -->
     <div class="card shadow mb-4">
       <div class="card-header">
-        <h6 class="m-0 fw-bold text-primary">Danh sách Khuyến mại</h6>
+        <h6 class="m-0 fw-bold text-primary">Danh sách giảm giá</h6>
       </div>
       <div class="card-body">
         <div class="row mb-3">
@@ -20,12 +20,11 @@
             <select v-model="filterStatus" class="form-select">
               <option value="all">Tất cả</option>
               <option value="active">Đang hoạt động</option>
-              <option value="upcoming">Sắp diễn ra</option>
               <option value="expired">Đã hết hạn</option>
             </select>
           </div>
           <div class="col-md-8 text-end">
-            <button class="btn btn-primary" @click="openCreateModal">Tạo khuyến mại mới</button>
+            <button class="btn btn-primary" @click="openCreateModal">Tạo mới</button>
           </div>
         </div>
 
@@ -34,14 +33,13 @@
           <table class="table table-bordered table-hover">
             <thead>
               <tr>
-                <th>Mã KM</th>
-                <th>Tên KM</th>
+                <th>Mã phiếu</th>
+                <th>Tên phiếu</th>
                 <th>Giá trị</th>
                 <th>Khách hàng áp dụng</th>
                 <th>Ngày bắt đầu</th>
                 <th>Ngày kết thúc</th>
                 <th>Số lượng</th>
-                <th>Đã sử dụng</th>
                 <th>Trạng thái</th>
                 <th>Hành động</th>
               </tr>
@@ -58,7 +56,6 @@
                 <td>{{ formatDate(voucher.start_date) }}</td>
                 <td>{{ formatDate(voucher.end_date) }}</td>
                 <td>{{ voucher.max_uses || 'Không giới hạn' }}</td>
-                <td>{{ voucher.used_count }}</td>
                 <td>
                   <span :class="['badge', getStatusInfo(voucher).class]">{{ getStatusInfo(voucher).text }}</span>
                 </td>
@@ -718,7 +715,7 @@ const getStatusInfo = (voucher) => {
   const end = new Date(voucher.end_date);
   end.setHours(23, 59, 59, 999);
 
-  if (now < start) return { text: 'Sắp diễn ra', class: 'bg-info', status: 'upcoming' };
+  // if (now < start) return { text: 'Sắp diễn ra', class: 'bg-info', status: 'upcoming' };
   if (now > end) return { text: 'Đã hết hạn', class: 'bg-secondary', status: 'expired' };
   return { text: 'Đang hoạt động', class: 'bg-success', status: 'active' };
 };

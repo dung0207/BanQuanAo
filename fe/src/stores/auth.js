@@ -62,26 +62,30 @@ export const useAuthStore = defineStore('auth', {
         const response = await axios.get('http://localhost:8080/api/auth/user', {
           withCredentials: true
         });
-        console.log('authStore.checkAuth: Success, userData=' + JSON.stringify(response.data));
+        console.log('authStore.checkAuth: Success, userData=', JSON.stringify(response.data, null, 2));
         if (!response.data.taiKhoan || !response.data.chucVu) {
-          console.error('authStore.checkAuth: Missing taiKhoan or chucVu in userData');
           throw new Error('Dữ liệu người dùng không đầy đủ: Thiếu taiKhoan hoặc chucVu');
+        }
+        if (response.data.chucVu === 'ADMIN' && !response.data.idNV) {
+          throw new Error('Tài khoản admin thiếu ID nhân viên (idNV)');
         }
         this.user = response.data;
         this.isAuthenticated = true;
         sessionStorage.setItem('auth_user', JSON.stringify(this.user));
         sessionStorage.setItem('auth_isAuthenticated', JSON.stringify(true));
       } catch (error) {
-        console.error('authStore.checkAuth: Error -', error);
-        if (error.response) {
-          console.error('authStore.checkAuth: Response error - status=' + error.response.status + ', data=' + JSON.stringify(error.response.data));
-        } else if (error.request) {
-          console.error('authStore.checkAuth: No response received, possible CORS or network issue');
-        }
+        console.error('authStore.checkAuth: Error', {
+          message: error.message,
+          response: error.response ? {
+            status: error.response.status,
+            data: error.response.data
+          } : null
+        });
         this.user = null;
         this.isAuthenticated = false;
         sessionStorage.removeItem('auth_user');
         sessionStorage.removeItem('auth_isAuthenticated');
+        throw error;
       }
     },
 

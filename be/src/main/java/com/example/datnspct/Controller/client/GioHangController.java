@@ -1,6 +1,6 @@
 package com.example.datnspct.Controller.client;
 
-import com.example.datnspct.Model.GioHangCT;
+import com.example.datnspct.Entity.GioHangCT;
 import com.example.datnspct.Repository.GioHangCTRepository;
 import com.example.datnspct.Service.GioHangCTService;
 import com.example.datnspct.Service.GioHangService;
@@ -36,16 +36,16 @@ public class GioHangController {
     private GioHangCTService gioHangCTService;
 
     // Lấy hoặc tạo giỏ hàng theo idTK
-    @GetMapping("/byTaiKhoanId/{idTK}")
-    public ResponseEntity<GioHangDTO> getByTaiKhoanId(@PathVariable Integer idTK, Authentication authentication) {
+    @GetMapping("/byTaiKhoanId/{idKH}")
+    public ResponseEntity<GioHangDTO> getByTaiKhoanId(@PathVariable Integer idKH, Authentication authentication) {
         if (authentication == null || authentication.getName() == null || authentication.getName().isEmpty()) {
             System.out.println("getByTaiKhoanId: Authentication is null or empty");
             return ResponseEntity.status(401).body(null);
         }
         try {
             String taiKhoan = authentication.getName();
-            System.out.println("getByTaiKhoanId: taiKhoan=" + taiKhoan + ", idTK=" + idTK + ", authorities=" + authentication.getAuthorities());
-            GioHangDTO dto = service.getByTaiKhoanId(idTK);
+            System.out.println("getByTaiKhoanId: taiKhoan=" + taiKhoan + ", idKH=" + idKH + ", authorities=" + authentication.getAuthorities());
+            GioHangDTO dto = service.getByKHId(idKH);
             System.out.println("getByTaiKhoanId: Returning GioHangDTO with id=" + dto.getIdGH());
             return ResponseEntity.ok(dto);
         } catch (RuntimeException e) {
@@ -55,52 +55,52 @@ public class GioHangController {
     }
 
     // Lấy hoặc tạo giỏ hàng theo taiKhoan
-    @GetMapping("/byTaiKhoan")
-    public ResponseEntity<GioHangDTO> getOrCreateByTaiKhoan(Authentication authentication) {
-        if (authentication == null || authentication.getName() == null || authentication.getName().isEmpty()) {
-            System.out.println("getOrCreateByTaiKhoan: Authentication is null or empty");
-            return ResponseEntity.status(401).body(null);
-        }
-        try {
-            String taiKhoan = authentication.getName();
-            System.out.println("getOrCreateByTaiKhoan: taiKhoan=" + taiKhoan + ", authorities=" + authentication.getAuthorities());
-            GioHangDTO dto = service.getOrCreateByTaiKhoan(taiKhoan);
-            System.out.println("getOrCreateByTaiKhoan: Returning GioHangDTO with id=" + dto.getIdGH());
-            return ResponseEntity.ok(dto);
-        } catch (RuntimeException e) {
-            System.err.println("Error in getOrCreateByTaiKhoan: " + e.getMessage());
-            return ResponseEntity.status(400).body(null);
-        }
-    }
+//    @GetMapping("/byKhachHang")
+//    public ResponseEntity<GioHangDTO> getOrCreateByTaiKhoan(Authentication authentication) {
+//        if (authentication == null || authentication.getName() == null || authentication.getName().isEmpty()) {
+//            System.out.println("getOrCreateByTaiKhoan: Authentication is null or empty");
+//            return ResponseEntity.status(401).body(null);
+//        }
+//        try {
+//            String khachHang = authentication.getName();
+//            System.out.println("getOrCreateByTaiKhoan: taiKhoan=" + taiKhoan + ", authorities=" + authentication.getAuthorities());
+//            GioHangDTO dto = service.getByKHId(khachHang);
+//            System.out.println("getOrCreateByTaiKhoan: Returning GioHangDTO with id=" + dto.getIdGH());
+//            return ResponseEntity.ok(dto);
+//        } catch (RuntimeException e) {
+//            System.err.println("Error in getOrCreateByTaiKhoan: " + e.getMessage());
+//            return ResponseEntity.status(400).body(null);
+//        }
+//    }
 
     // Thêm sản phẩm vào giỏ hàng
-    @PostMapping("/addToCart")
-    public ResponseEntity<String> addToCart(
-            Authentication authentication,
-            @RequestBody AddToCartRequest request) {
-        if (authentication == null || authentication.getName() == null || authentication.getName().isEmpty()) {
-            System.out.println("addToCart: Authentication is null or empty");
-            return ResponseEntity.status(401).body("Chưa đăng nhập");
-        }
-        try {
-            String taiKhoan = authentication.getName();
-            System.out.println("addToCart: taiKhoan=" + taiKhoan + ", authorities=" + authentication.getAuthorities());
-            System.out.println("addToCart request: " + request);
-            service.addToCart(
-                    taiKhoan,
-                    request.getIdSpct(),
-                    request.getSoLuong(),
-                    request.getMauSac(),
-                    request.getKichThuoc()
-            );
-            System.out.println("addToCart: Successfully added to cart for taiKhoan=" + taiKhoan);
-            return ResponseEntity.ok("Thêm vào giỏ hàng thành công");
-        } catch (RuntimeException e) {
-            System.err.println("Error in addToCart: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(400).body("Error: " + e.getMessage());
-        }
-    }
+//    @PostMapping("/addToCart")
+//    public ResponseEntity<String> addToCart(
+//            Authentication authentication,
+//            @RequestBody AddToCartRequest request) {
+//        if (authentication == null || authentication.getName() == null || authentication.getName().isEmpty()) {
+//            System.out.println("addToCart: Authentication is null or empty");
+//            return ResponseEntity.status(401).body("Chưa đăng nhập");
+//        }
+//        try {
+//            String taiKhoan = authentication.getName();
+//            System.out.println("addToCart: taiKhoan=" + taiKhoan + ", authorities=" + authentication.getAuthorities());
+//            System.out.println("addToCart request: " + request);
+//            service.addToCart(
+//                    taiKhoan,
+//                    request.getIdSpct(),
+//                    request.getSoLuong(),
+//                    request.getMauSac(),
+//                    request.getKichThuoc()
+//            );
+//            System.out.println("addToCart: Successfully added to cart for taiKhoan=" + taiKhoan);
+//            return ResponseEntity.ok("Thêm vào giỏ hàng thành công");
+//        } catch (RuntimeException e) {
+//            System.err.println("Error in addToCart: " + e.getMessage());
+//            e.printStackTrace();
+//            return ResponseEntity.status(400).body("Error: " + e.getMessage());
+//        }
+//    }
 
     // Cập nhật số lượng chi tiết giỏ hàng
     @PutMapping("/giohangct/{idGHCT}")

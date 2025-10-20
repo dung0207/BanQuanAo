@@ -1,4 +1,4 @@
-package com.example.datnspct.Model;
+package com.example.datnspct.Entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,28 +11,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @Entity
-@Table(name = "TaiKhoan")
+@Table(name = "PhuongThucThanhToan")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-public class TaiKhoan {
+public class PhuongTT {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "IdTK")
-    private Integer idTK;
+    @Column(name = "IdPT")
+    private Integer idPTT;
 
-    @Column(name = "TaiKhoan", length = 100)
-    private String taiKhoan;
-
-    @Column(name = "MatKhau", length = 100)
-    private String matKhau;
-
-    @Column(name = "ChucVu", length = 50)
-    private String chucVu;
-
-    @Column(name = "TrangThai")
-    private Boolean trangThai;
-}
+    @Column(name = "Ten", length = 50)
+    private String ten;
+} 

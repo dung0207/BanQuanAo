@@ -1,7 +1,7 @@
 package com.example.datnspct.Controller.admin;
 
-import com.example.datnspct.Model.DiaChiKhachHang;
-import com.example.datnspct.Model.KhachHang;
+import com.example.datnspct.Entity.DiaChiKhachHang;
+import com.example.datnspct.Entity.KhachHang;
 import com.example.datnspct.Repository.DiaChiKhachHangRepository;
 import com.example.datnspct.Repository.KhachHangRepository;
 import com.example.datnspct.dto.DiaChiKhachHangDTO;

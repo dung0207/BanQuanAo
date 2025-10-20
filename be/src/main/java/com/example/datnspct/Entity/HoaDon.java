@@ -1,4 +1,4 @@
-package com.example.datnspct.Model;
+package com.example.datnspct.Entity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -10,6 +10,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,6 +20,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -26,7 +29,7 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
-public class HoaDon {
+public class    HoaDon {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idHD;
@@ -34,7 +37,6 @@ public class HoaDon {
     @Column(name = "MaHD", length = 50)
     private String maHD;
 
-    // Mapping NhanVien (nhân viên lập hóa đơn)
     @ManyToOne
     @JoinColumn(name = "IdNV", referencedColumnName = "IdNV")
     private NhanVien nhanVien;
@@ -42,7 +44,6 @@ public class HoaDon {
     @Column(name = "IdNV",insertable = false, updatable = false)
     private Integer idNhanVien;
 
-    // Mapping KhachHang (khách hàng)
     @ManyToOne
     @JoinColumn(name = "IdKH", referencedColumnName = "IdKH")
     private KhachHang khachHang;
@@ -50,14 +51,6 @@ public class HoaDon {
     // Nếu muốn lấy idKhachHang nhanh, dùng thêm field này (chỉ đọc)
     @Column(name = "IdKH", insertable = false, updatable = false)
     private Integer idKhachHang;
-
-    // Mapping KhuyenMai (khuyến mãi)
-    @ManyToOne
-    @JoinColumn(name = "IdKM", referencedColumnName = "IdKM")
-    private KhuyenMai khuyenMai;
-
-    @Column(name = "IdKM", insertable = false, updatable = false)
-    private Integer idKM;
 
     // Mapping phương thức thanh toán
     @ManyToOne
@@ -68,7 +61,8 @@ public class HoaDon {
     private String loaiHoaDon;
 
     @Column(name = "NgayTao")
-    private LocalDateTime ngayTao;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date ngayTao;
 
     @Column(name = "NgaySua")
     private LocalDateTime ngaySua;

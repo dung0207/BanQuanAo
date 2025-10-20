@@ -32,8 +32,8 @@ public class ChatLieuController {
     // Thêm chất liệu mới
     @PostMapping
     public ResponseEntity<ChatLieuDTO> create(@RequestBody ChatLieuDTO dto) {
-        if (dto.getTenChatLieu() == null || dto.getTenChatLieu().isEmpty() ||
-                dto.getMaChatLieu() == null || dto.getMaChatLieu().isEmpty()) {
+        if (dto.getTenCL() == null || dto.getTenCL().isEmpty() ||
+                dto.getMaCL() == null || dto.getMaCL().isEmpty()) {
             return ResponseEntity.badRequest().body(null);
         }
         ChatLieuDTO created = chatLieuService.create(dto);
@@ -43,8 +43,8 @@ public class ChatLieuController {
     // Cập nhật chất liệu
     @PutMapping("/{id}")
     public ResponseEntity<ChatLieuDTO> update(@PathVariable Integer id, @RequestBody ChatLieuDTO dto) {
-        if (dto.getTenChatLieu() == null || dto.getTenChatLieu().isEmpty() ||
-                dto.getMaChatLieu() == null || dto.getMaChatLieu().isEmpty()) {
+        if (dto.getTenCL() == null || dto.getTenCL().isEmpty() ||
+                dto.getMaCL() == null || dto.getMaCL().isEmpty()) {
             return ResponseEntity.badRequest().body(null);
         }
         ChatLieuDTO updated = chatLieuService.update(id, dto);

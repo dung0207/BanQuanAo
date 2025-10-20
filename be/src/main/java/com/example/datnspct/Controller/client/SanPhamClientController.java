@@ -25,12 +25,10 @@ public class SanPhamClientController {
             @RequestParam(value = "danhMuc", required = false) Integer[] danhMuc,
             @RequestParam(value = "thuongHieu", required = false) Integer[] thuongHieu,
             @RequestParam(value = "chatLieu", required = false) Integer[] chatLieu,
-            @RequestParam(value = "minPrice", required = false) BigDecimal minPrice,
-            @RequestParam(value = "maxPrice", required = false) BigDecimal maxPrice,
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "status", required = false) Boolean status) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<SanPhamDTO> products = sanPhamService.findByFilters(pageable, keyword, status, danhMuc, thuongHieu, chatLieu, minPrice, maxPrice);
+        Page<SanPhamDTO> products = sanPhamService.findByFilters(pageable, keyword, status, danhMuc, thuongHieu, chatLieu);
         return ResponseEntity.ok(products);
     }
 

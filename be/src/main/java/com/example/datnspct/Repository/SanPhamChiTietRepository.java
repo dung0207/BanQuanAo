@@ -1,6 +1,6 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.SanPhamChiTiet;
+import com.example.datnspct.Entity.SanPhamChiTiet;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,7 +29,7 @@ public interface SanPhamChiTietRepository extends JpaRepository<SanPhamChiTiet, 
             "LEFT JOIN spct.mauSac ms " +
             "LEFT JOIN spct.size s " +
             "WHERE (:keyword IS NULL OR LOWER(sp.tenSP) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(spct.maSPCT) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "AND (:mauSac IS NULL OR LOWER(ms.tenMauSac) LIKE LOWER(CONCAT('%', :mauSac, '%'))) " +
+            "AND (:mauSac IS NULL OR LOWER(ms.tenMS) LIKE LOWER(CONCAT('%', :mauSac, '%'))) " +
             "AND (:size IS NULL OR LOWER(s.tenSize) LIKE LOWER(CONCAT('%', :size, '%'))) " +
             "AND (:minPrice IS NULL OR spct.gia >= :minPrice) " +
             "AND (:maxPrice IS NULL OR spct.gia <= :maxPrice) " +
@@ -49,6 +49,9 @@ public interface SanPhamChiTietRepository extends JpaRepository<SanPhamChiTiet, 
     int updateSoLuongTon(@Param("idSPCT") Integer idSPCT, @Param("soLuong") Integer soLuong);
 
     List<SanPhamChiTiet> findBySanPhamId(Integer idSP);
+
+    @Query("Select spct from SanPhamChiTiet spct WHERE spct.sanPham.id = :idSP AND spct.soLuong > 0")
+    List<SanPhamChiTiet> finAvailableSanPhamById(@Param("idSP") Integer idSP);
 
     Optional<SanPhamChiTiet> findByMaSPCT(String maSPCT);
 

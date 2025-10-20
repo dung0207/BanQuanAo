@@ -1,6 +1,6 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.SanPham;
+import com.example.datnspct.Entity.SanPham;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,22 +12,19 @@ import java.math.BigDecimal;
 
 @Repository
 public interface SanPhamRepository extends JpaRepository<SanPham, Integer> {
+    //lọc tiemf kiếm sản phẩm
     @Query("SELECT sp FROM SanPham sp " +
             "WHERE (:keyword IS NULL OR LOWER(sp.tenSP) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(sp.maSP) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
             "AND (:status IS NULL OR sp.trangThai = :status) " +
             "AND (:danhMuc IS NULL OR sp.danhMuc.idDM IN :danhMuc) " +
-            "AND (:thuongHieu IS NULL OR sp.thuongHieu.idThuongHieu IN :thuongHieu) " +
-            "AND (:chatLieu IS NULL OR sp.chatLieu.idChatLieu IN :chatLieu) " +
-            "AND (:minPrice IS NULL OR sp.gia >= :minPrice) " +
-            "AND (:maxPrice IS NULL OR sp.gia <= :maxPrice)")
+            "AND (:thuongHieu IS NULL OR sp.thuongHieu.idTH IN :thuongHieu) " +
+            "AND (:chatLieu IS NULL OR sp.chatLieu.idCL IN :chatLieu) ")
     Page<SanPham> findByFilters(
             @Param("keyword") String keyword,
             @Param("status") Boolean status,
             @Param("danhMuc") Integer[] danhMuc,
             @Param("thuongHieu") Integer[] thuongHieu,
             @Param("chatLieu") Integer[] chatLieu,
-            @Param("minPrice") BigDecimal minPrice,
-            @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
 
     @Query("SELECT s FROM SanPham s WHERE (:tenSP IS NULL OR LOWER(s.tenSP) LIKE LOWER(CONCAT('%', :tenSP, '%'))) AND (:status IS NULL OR s.trangThai = :status)")

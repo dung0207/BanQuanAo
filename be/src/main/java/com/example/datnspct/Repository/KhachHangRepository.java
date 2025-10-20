@@ -1,6 +1,6 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.KhachHang;
+import com.example.datnspct.Entity.KhachHang;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface KhachHangRepository extends JpaRepository<KhachHang, Integer> {
     // Tìm kiếm khách hàng theo tên, số điện thoại và trạng thái
     @Query("SELECT kh FROM KhachHang kh WHERE " +
-            "(:keyword IS NULL OR kh.tenKH LIKE %:keyword% OR kh.sdt LIKE %:keyword%) AND " +
+            "(:keyword IS NULL OR kh.tenKH LIKE CONCAT('%', :keyword, '%') OR kh.sdt LIKE CONCAT('%', :keyword, '%')) AND " +
             "(:trangThai IS NULL OR kh.trangThai = :trangThai)")
     Page<KhachHang> findByTenKHContainingIgnoreCaseOrSdtContainingAndTrangThai(
             @Param("keyword") String keyword,
@@ -25,7 +25,6 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, Integer> {
 
     Optional<KhachHang> findByTaiKhoanIdTK(Integer idTK);
 
-    Optional<KhachHang> findByIdTK(Integer idTK);
 
     // Đếm khách hàng có hóa đơn
     @Query("SELECT COUNT(DISTINCT kh.idKH) FROM KhachHang kh WHERE EXISTS (SELECT 1 FROM HoaDon hd WHERE hd.khachHang.idKH = kh.idKH)")

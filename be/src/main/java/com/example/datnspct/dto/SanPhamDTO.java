@@ -17,7 +17,6 @@ public class SanPhamDTO {
     private Date ngayTao;
     private Integer tongSoLuongSanPham;
     private Boolean trangThai;
-    private String imageLink;
     private String moTa;
     private BigDecimal gia;
     private Integer idDanhMuc;

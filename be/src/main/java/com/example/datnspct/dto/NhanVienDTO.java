@@ -1,6 +1,6 @@
 package com.example.datnspct.dto;
 
-import com.example.datnspct.Model.TaiKhoan;
+import com.example.datnspct.Entity.TaiKhoan;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

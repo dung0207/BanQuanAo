@@ -1,5 +1,6 @@
 package com.example.datnspct.dto;
 
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,18 +13,15 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class KhuyenMaiDTO {
-    private Integer idKM;
-    private String maKM;
-    private String tenKM;
-    private String hinhThucGiam; // 'percentage' hoặc 'fixed'
+    private Integer id;
+    private String tenVoucher;
+    private String hinhThucGiam; // PHAN_TRAM, SO_TIEN
     private BigDecimal mucGiam;
+    private BigDecimal giaGiam;
     private BigDecimal giaTriDonHangToiThieu;
-    private BigDecimal giamToiDa;
-    private Integer soLuong;
-    private Integer daSuDung;
+    private Integer soLuong; // Số lượng còn lại (tongSoLuong - daSuDung)
     private LocalDateTime ngayBatDau;
     private LocalDateTime ngayKetThuc;
-    private Boolean trangThai;
-    private List<Integer> customerIds;
-    private List<String> customerNames;
+    private boolean trangThai;
+    private boolean daSuDung;
 }

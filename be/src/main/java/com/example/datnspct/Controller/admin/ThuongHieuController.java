@@ -32,8 +32,8 @@ public class ThuongHieuController {
     // Thêm thương hiệu mới
     @PostMapping
     public ResponseEntity<ThuongHieuDTO> create(@RequestBody ThuongHieuDTO dto) {
-        if (dto.getTenThuongHieu() == null || dto.getTenThuongHieu().isEmpty() ||
-                dto.getMaThuongHieu() == null || dto.getMaThuongHieu().isEmpty()) {
+        if (dto.getTenTH() == null || dto.getTenTH().isEmpty() ||
+                dto.getMaTH() == null || dto.getMaTH().isEmpty()) {
             return ResponseEntity.badRequest().body(null);
         }
         ThuongHieuDTO created = thuongHieuService.create(dto);
@@ -43,8 +43,8 @@ public class ThuongHieuController {
     // Cập nhật thương hiệu
     @PutMapping("/{id}")
     public ResponseEntity<ThuongHieuDTO> update(@PathVariable Integer id, @RequestBody ThuongHieuDTO dto) {
-        if (dto.getTenThuongHieu() == null || dto.getTenThuongHieu().isEmpty() ||
-                dto.getMaThuongHieu() == null || dto.getMaThuongHieu().isEmpty()) {
+        if (dto.getTenTH() == null || dto.getTenTH().isEmpty() ||
+                dto.getMaTH() == null || dto.getMaTH().isEmpty()) {
             return ResponseEntity.badRequest().body(null);
         }
         ThuongHieuDTO updated = thuongHieuService.update(id, dto);

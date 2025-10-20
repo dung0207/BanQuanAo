@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -33,21 +33,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // Tắt CSRF cho API
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Kích hoạt CORS
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        // Cho phép truy cập công khai
                         .requestMatchers("/api/auth/**", "/css/**", "/js/**", "/api/sanphamchitiet/bySanPham/**").permitAll()
-                        // Cho phép tất cả các request GET phía client (danh mục, sản phẩm, filter ...) không cần đăng nhập
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/**").permitAll()
-                        // Phân quyền rõ ràng cho các API admin cụ thể
                         .requestMatchers("/admin/api/momo/**").hasRole("ADMIN")
                         .requestMatchers("/admin/api/hoadonchitiet/**").hasRole("ADMIN")
                         .requestMatchers("/admin/api/thongke/**").hasRole("ADMIN")
-                        // Phân quyền tổng quát
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/client/api/**").hasAnyRole("KHACH_HANG", "ADMIN")
-                        // Tất cả các request khác cần xác thực
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -66,7 +61,7 @@ public class SecurityConfig {
                         })
                         .permitAll()
                 )
-                .httpBasic(basic -> basic.disable()) // Tắt HTTP Basic
+                .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")
                         .deleteCookies("JSESSIONID")
@@ -79,12 +74,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(HttpSecurity http, PasswordEncoder passwordEncoder) throws Exception {
-        return http.getSharedObject(AuthenticationManagerBuilder.class)
-                .userDetailsService(accountDetailService)
-                .passwordEncoder(passwordEncoder)
-                .and()
-                .build();
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 
     @Bean
@@ -95,7 +86,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:5175"));
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5175"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);

@@ -1,6 +1,6 @@
 package com.example.datnspct.Repository;
 
-import com.example.datnspct.Model.GioHangCT;
+import com.example.datnspct.Entity.GioHangCT;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -23,6 +23,6 @@ public interface GioHangCTRepository extends JpaRepository<GioHangCT, Integer> {
     @Query("DELETE FROM GioHangCT g WHERE g.idGHCT = :idGHCT")
     void deleteByIdCustom(@Param("idGHCT") Integer idGHCT);
 
-    @Query("SELECT COUNT(g) > 0 FROM GioHangCT g WHERE g.idGHCT = :idGHCT")
+    @Query("SELECT COUNT(g) FROM GioHangCT g WHERE g.idGHCT = :idGHCT")
     boolean existsByIdCustom(@Param("idGHCT") Integer idGHCT);
 }

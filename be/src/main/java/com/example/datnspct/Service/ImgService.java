@@ -1,6 +1,6 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.Img;
+import com.example.datnspct.Entity.Img;
 import com.example.datnspct.dto.ImgDTO;
 import com.example.datnspct.Repository.ImgRepository;
 import org.springframework.beans.factory.annotation.Autowired;

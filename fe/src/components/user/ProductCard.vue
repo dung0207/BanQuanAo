@@ -1,17 +1,16 @@
+```vue
 <template>
-  <div class="card h-100 product-card border-0 shadow-sm">
-    <router-link :to="`/products/${product.idSP}`">
-      <img 
-        :src="product.imageLink || '@/assets/placeholder-image.png'" 
-        class="card-img-top" 
-        :alt="product.tenSP || 'Không có tên'"
-      >
-    </router-link>
+  <router-link :to="`/products/${product.idSP}`" class="card h-100 product-card border-0 shadow-sm text-decoration-none">
+    <img 
+      :src="representativeImage || '@/assets/placeholder-image.png'" 
+      class="card-img-top" 
+      :alt="product.tenSP || 'Không có tên'"
+    >
     <div class="card-body d-flex flex-column">
       <h5 class="card-title flex-grow-1">
-        <router-link :to="`/products/${product.idSP}`" class="text-dark text-decoration-none product-name">
+        <span class="text-dark product-name">
           {{ product.tenSP || 'Không có tên' }}
-        </router-link>
+        </span>
       </h5>
       
       <p class="card-text fw-bold text-danger fs-5 mb-2">
@@ -56,21 +55,12 @@
           </span>
         </div>
       </div>
-
-      <!-- Stock Status -->
-      <div class="mb-2">
-        <small class="text-muted">Tồn kho: </small>
-        <span :class="stockClass">{{ stockText }}</span>
-      </div>
     </div>
-    
-    
-  </div>
+  </router-link>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { useCartStore } from '@/stores/cart';
 import axios from 'axios';
 
 const props = defineProps({
@@ -80,8 +70,8 @@ const props = defineProps({
   }
 });
 
-const cart = useCartStore();
 const variants = ref([]);
+const representativeImage = ref(null);
 const loading = ref(false);
 
 // API Base URL
@@ -93,7 +83,7 @@ const availableColors = computed(() => {
     .filter(variant => variant.trangThai && variant.soLuong > 0)
     .map(variant => variant.tenMauSac)
     .filter(color => color);
-  return [...new Set(colors)]; // Remove duplicates
+  return [...new Set(colors)]; // Loại bỏ trùng lặp
 });
 
 const availableSizes = computed(() => {
@@ -101,7 +91,7 @@ const availableSizes = computed(() => {
     .filter(variant => variant.trangThai && variant.soLuong > 0)
     .map(variant => variant.tenSize)
     .filter(size => size);
-  return [...new Set(sizes)]; // Remove duplicates
+  return [...new Set(sizes)]; // Loại bỏ trùng lặp
 });
 
 const totalStock = computed(() => {
@@ -124,23 +114,41 @@ const stockClass = computed(() => {
   return 'text-success small';
 });
 
-// Load product variants
+// Load product variants and representative image
 const loadVariants = async () => {
   if (!props.product?.idSP) return;
   
   loading.value = true;
   try {
+    // Lấy danh sách biến thể
     const response = await axios.get(`${API_BASE_URL}/sanphamchitiet/bySanPham/${props.product.idSP}`);
     variants.value = response.data || [];
+
+    // Lấy ảnh đại diện từ biến thể đầu tiên có ảnh daiDien = 1
+    for (const variant of variants.value) {
+      if (variant.imageLinks && variant.imageLinks.length > 0) {
+        // Ưu tiên ảnh có daiDien = 1 từ API
+        const repImage = variant.imageLinks.find(link => link.includes('daiDien=1')) || variant.linkAnhDauTien;
+        if (repImage) {
+          representativeImage.value = repImage;
+          break;
+        }
+      }
+    }
+    // Nếu không tìm thấy ảnh đại diện, sử dụng placeholder
+    if (!representativeImage.value) {
+      representativeImage.value = '@/assets/placeholder-image.png';
+    }
   } catch (error) {
-    console.error('Error loading product variants:', error);
+    console.error('Lỗi khi tải biến thể sản phẩm hoặc ảnh:', error);
     variants.value = [];
+    representativeImage.value = '@/assets/placeholder-image.png';
   } finally {
     loading.value = false;
   }
 };
 
-// Load variants when component mounts
+// Load variants khi component được mount
 onMounted(() => {
   loadVariants();
 });
@@ -164,18 +172,12 @@ onMounted(() => {
   aspect-ratio: 1 / 1;
   object-fit: cover;
 }
-
 .small-badge {
   font-size: 0.7rem;
   padding: 0.25em 0.5em;
 }
-
-.btn:disabled {
-  cursor: not-allowed;
-}
-
-/* Loading state */
 .loading {
   opacity: 0.7;
 }
 </style>
+```

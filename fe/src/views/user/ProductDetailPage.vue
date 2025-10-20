@@ -118,21 +118,47 @@ const API_BASE_URL = 'http://localhost:8080';
 const formatPrice = (price) => !price ? 'N/A' : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
 
 const selectColor = (color) => {
-  console.log('selectColor: Selected color=' + color.name);
-  selectedVariant.color = color;
-  if (!isSizeAvailable(selectedVariant.size)) {
-    selectedVariant.size = '';
-  }
-  updateActiveImage();
+  console.log('selectColor: Selected color=' + color.name);
+  
+  // === PHẦN THAY ĐỔI START ===
+  if (selectedVariant.color.name === color.name) {
+    // Nếu màu đang chọn trùng với màu vừa click -> Bỏ chọn
+    selectedVariant.color = {};
+    console.log('selectColor: Deselected color');
+  } else {
+    // Nếu màu mới -> Chọn màu mới
+    selectedVariant.color = color;
+    // Kiểm tra lại size, nếu size hiện tại không khả dụng với màu mới -> Bỏ chọn size
+    if (selectedVariant.size && !isSizeAvailable(selectedVariant.size)) {
+      selectedVariant.size = '';
+      console.log('selectColor: Deselected size because it is unavailable with the new color');
+    }
+  }
+  // === PHẦN THAY ĐỔI END ===
+
+  updateActiveImage();
 };
 
 const selectSize = (size) => {
-  console.log('selectSize: Selected size=' + size);
-  selectedVariant.size = size;
-  if (!isColorAvailable(selectedVariant.color.name)) {
-    selectedVariant.color = {};
-  }
-  updateActiveImage();
+  console.log('selectSize: Selected size=' + size);
+  
+  // === PHẦN THAY ĐỔI START ===
+  if (selectedVariant.size === size) {
+    // Nếu size đang chọn trùng với size vừa click -> Bỏ chọn
+    selectedVariant.size = '';
+    console.log('selectSize: Deselected size');
+  } else {
+    // Nếu size mới -> Chọn size mới
+    selectedVariant.size = size;
+    // Kiểm tra lại màu, nếu màu hiện tại không khả dụng với size mới -> Bỏ chọn màu
+    if (selectedVariant.color.name && !isColorAvailable(selectedVariant.color.name)) {
+      selectedVariant.color = {};
+      console.log('selectSize: Deselected color because it is unavailable with the new size');
+    }
+  }
+  // === PHẦN THAY ĐỔI END ===
+
+  updateActiveImage();
 };
 
 const isSizeAvailable = (size) => {

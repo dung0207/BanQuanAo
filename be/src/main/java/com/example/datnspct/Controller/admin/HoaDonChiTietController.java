@@ -98,14 +98,4 @@ public class HoaDonChiTietController {
         hoaDonChiTietService.xoaHoaDonChiTiet(id);
         return ResponseEntity.noContent().build();
     }
-
-    @PostMapping("/tru-ton-kho/{idHD}")
-    public ResponseEntity<Void> truTonKho(@PathVariable Integer idHD) {
-        try {
-            hoaDonChiTietService.truTonKhoKhiHoanThanhHoaDon(idHD);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(null);
-        }
-    }
 }

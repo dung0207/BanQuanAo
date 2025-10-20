@@ -2,16 +2,17 @@ package com.example.datnspct.Service;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
-import com.example.datnspct.Model.Img;
-import com.example.datnspct.Model.SanPhamChiTiet;
-import com.example.datnspct.Model.SanPham;
-import com.example.datnspct.Model.MauSac;
-import com.example.datnspct.Model.Size;
+import com.example.datnspct.Entity.Img;
+import com.example.datnspct.Entity.SanPhamChiTiet;
+import com.example.datnspct.Entity.SanPham;
+import com.example.datnspct.Entity.MauSac;
+import com.example.datnspct.Entity.Size;
 import com.example.datnspct.Repository.ImgRepository;
 import com.example.datnspct.Repository.SanPhamChiTietRepository;
 import com.example.datnspct.Repository.SanPhamRepository;
 import com.example.datnspct.Repository.MauSacRepository;
 import com.example.datnspct.Repository.SizeRepository;
+import com.example.datnspct.dto.ImgDTO;
 import com.example.datnspct.dto.SanPhamChiTietDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -104,7 +105,7 @@ public class SanPhamChiTietService {
             }
         }
 
-        updateSanPhamStats(sanPham.getId());
+//        updateSanPhamStats(sanPham.getId());
         SanPhamChiTietDTO result = convertToDTO(saved);
         result.setImageLinks(imageLinks);
         return result;
@@ -165,7 +166,7 @@ public class SanPhamChiTietService {
                     .filter(link -> !deletedImages.contains(link))
                     .collect(Collectors.toList());
         }
-
+        
         // Thêm ảnh mới
         if (imageFiles != null && imageFiles.length > 0) {
             for (MultipartFile imageFile : imageFiles) {
@@ -199,7 +200,7 @@ public class SanPhamChiTietService {
 //        }
 
         SanPhamChiTiet updated = sanPhamChiTietRepository.save(spct);
-        updateSanPhamStats(sanPham.getId());
+//        updateSanPhamStats(sanPham.getId());
 
         SanPhamChiTietDTO result = convertToDTO(updated);
         result.setImageLinks(currentImageLinks);
@@ -223,42 +224,58 @@ public class SanPhamChiTietService {
         }
         imgRepository.deleteBySanPhamChiTietId(id);
         sanPhamChiTietRepository.deleteById(id);
-
-        updateSanPhamStats(idSP);
+//
+//        updateSanPhamStats(idSP);
     }
 
-    private void updateSanPhamStats(Integer idSP) {
-        SanPham sanPham = sanPhamRepository.findById(idSP)
-                .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
-        List<SanPhamChiTiet> chiTiets = sanPhamChiTietRepository.findBySanPhamId(idSP);
-        if (!chiTiets.isEmpty()) {
-            Integer tongSoLuong = chiTiets.stream()
-                    .mapToInt(SanPhamChiTiet::getSoLuong)
-                    .sum();
-            sanPham.setTongSoLuongSanPham(tongSoLuong);
+    // Method đơn giản để cập nhật số lượng
+    public void capNhatSoLuong(Integer id, Integer soLuong) {
+        SanPhamChiTiet spct = sanPhamChiTietRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Sản phẩm chi tiết không tồn tại"));
 
-            BigDecimal giaTrungBinh = chiTiets.stream()
-                    .map(SanPhamChiTiet::getGia)
-                    .filter(gia -> gia != null)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add)
-                    .divide(BigDecimal.valueOf(chiTiets.size()), 2, BigDecimal.ROUND_HALF_UP);
-            sanPham.setGia(giaTrungBinh);
-
-            // Cập nhật ảnh chính nếu chưa có
-            List<String> imageLinks = imgRepository.findBySanPhamChiTietId(chiTiets.get(0).getId())
-                    .stream()
-                    .map(Img::getLink)
-                    .collect(Collectors.toList());
-            if (sanPham.getImg() == null && !imageLinks.isEmpty()) {
-                sanPham.setImg(imageLinks.get(0));
-            }
-        } else {
-            sanPham.setTongSoLuongSanPham(0);
-            sanPham.setGia(BigDecimal.ZERO);
-            sanPham.setImg(null);
+        if (soLuong < 0) {
+            throw new RuntimeException("Số lượng không được âm");
         }
-        sanPhamRepository.save(sanPham);
+
+        spct.setSoLuong(soLuong);
+        sanPhamChiTietRepository.save(spct);
+
+//        // Cập nhật thống kê sản phẩm
+//        updateSanPhamStats(spct.getSanPham().getId());
     }
+
+//    private void updateSanPhamStats(Integer idSP) {
+//        SanPham sanPham = sanPhamRepository.findById(idSP)
+//                .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
+//        List<SanPhamChiTiet> chiTiets = sanPhamChiTietRepository.findBySanPhamId(idSP);
+//        if (!chiTiets.isEmpty()) {
+//            Integer tongSoLuong = chiTiets.stream()
+//                    .mapToInt(SanPhamChiTiet::getSoLuong)
+//                    .sum();
+//            sanPham.setTongSoLuongSanPham(tongSoLuong);
+//
+//            BigDecimal giaTrungBinh = chiTiets.stream()
+//                    .map(SanPhamChiTiet::getGia)
+//                    .filter(gia -> gia != null)
+//                    .reduce(BigDecimal.ZERO, BigDecimal::add)
+//                    .divide(BigDecimal.valueOf(chiTiets.size()), 2, BigDecimal.ROUND_HALF_UP);
+//            sanPham.setGia(giaTrungBinh);
+//
+//            // Cập nhật ảnh chính nếu chưa có
+//            List<String> imageLinks = imgRepository.findBySanPhamChiTietId(chiTiets.get(0).getId())
+//                    .stream()
+//                    .map(Img::getLink)
+//                    .collect(Collectors.toList());
+//            if (sanPham.getImg() == null && !imageLinks.isEmpty()) {
+//                sanPham.setImg(imageLinks.get(0));
+//            }
+//        } else {
+//            sanPham.setTongSoLuongSanPham(0);
+//            sanPham.setGia(BigDecimal.ZERO);
+//            sanPham.setImg(null);
+//        }
+//        sanPhamRepository.save(sanPham);
+//    }
 
     public SanPhamChiTietDTO laySanPhamChiTietTheoId(Integer id) {
         SanPhamChiTiet spct = sanPhamChiTietRepository.findById(id)
@@ -273,6 +290,19 @@ public class SanPhamChiTietService {
     }
 
     public List<SanPhamChiTietDTO> laySanPhamChiTietTheoSanPham(Integer idSP) {
+        List<SanPhamChiTiet> spctList = sanPhamChiTietRepository.finAvailableSanPhamById(idSP);
+        return spctList.stream().map(spct -> {
+            SanPhamChiTietDTO dto = convertToDTO(spct);
+            List<String> imageLinks = imgRepository.findBySanPhamChiTietId(spct.getId())
+                    .stream()
+                    .map(Img::getLink)
+                    .collect(Collectors.toList());
+            dto.setImageLinks(imageLinks);
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    public List<SanPhamChiTietDTO> laySanPhamChiTietTheoSanPhamQL(Integer idSP) {
         List<SanPhamChiTiet> spctList = sanPhamChiTietRepository.findBySanPhamId(idSP);
         return spctList.stream().map(spct -> {
             SanPhamChiTietDTO dto = convertToDTO(spct);
@@ -338,9 +368,9 @@ public class SanPhamChiTietService {
         dto.setGia(spct.getGia());
         dto.setSoLuong(spct.getSoLuong());
         dto.setTrangThai(spct.getTrangThai());
-        dto.setTenMauSac(spct.getMauSac() != null ? spct.getMauSac().getTenMauSac() : null);
+        dto.setTenMauSac(spct.getMauSac() != null ? spct.getMauSac().getTenMS() : null);
         dto.setTenSize(spct.getSize() != null ? spct.getSize().getTenSize() : null);
-        dto.setIdMauSac(spct.getMauSac() != null ? spct.getMauSac().getIdMauSac() : null);
+        dto.setIdMauSac(spct.getMauSac() != null ? spct.getMauSac().getIdMS() : null);
         dto.setIdSize(spct.getSize() != null ? spct.getSize().getIdSize() : null);
         Img firstImage = imgRepository.findFirstBySanPhamChiTietId(spct.getId());
         dto.setLinkAnhDauTien(firstImage != null ? firstImage.getLink() : null);
@@ -384,5 +414,24 @@ public class SanPhamChiTietService {
             dto.setImageLinks(imageLinks);
             return dto;
         });
+    }
+
+    private ImgDTO convertToImgDTO(Img img) {
+        ImgDTO dto = new ImgDTO();
+        dto.setIdImg(img.getIdImg());
+        dto.setIdSPCT(img.getSanPhamChiTiet() != null ? img.getSanPhamChiTiet().getId() : null);
+        dto.setLink(img.getLink());
+        return dto;
+    }
+
+    public ImgDTO getRepresentativeImage(Integer idSP) {
+        List<SanPhamChiTiet> variants = sanPhamChiTietRepository.findBySanPhamId(idSP);
+        for (SanPhamChiTiet variant : variants) {
+            Img representative = imgRepository.findBySanPhamChiTietIdAndDaiDien(variant.getId(), true);
+            if (representative != null) {
+                return convertToImgDTO(representative);
+            }
+        }
+        return null; // Trả về null nếu không tìm thấy ảnh đại diện
     }
 }

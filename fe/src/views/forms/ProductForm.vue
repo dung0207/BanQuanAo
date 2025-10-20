@@ -14,6 +14,11 @@
           <el-form-item label="Tên sản phẩm" prop="tenSP">
             <el-input v-model="sanPham.tenSP" placeholder="Nhập tên sản phẩm"></el-input>
           </el-form-item>
+
+          <el-form-item label="Mô tả sản phẩm" prop="moTa">
+            <el-input v-model="sanPham.moTa" placeholder="Nhập mô tả sản phẩm"></el-input>
+          </el-form-item>
+
           <el-form-item label="Danh mục" prop="idDanhMuc">
             <el-select v-model="sanPham.idDanhMuc" placeholder="Chọn danh mục" :loading="loadingDanhMuc" style="width: 100%">
               <el-option v-for="item in danhMucList" :key="item.idDM" :label="item.tenDM" :value="item.idDM" />
@@ -21,44 +26,20 @@
           </el-form-item>
           <el-form-item label="Thương hiệu" prop="idThuongHieu">
             <el-select v-model="sanPham.idThuongHieu" placeholder="Chọn thương hiệu" :loading="loadingThuongHieu" style="width: 100%">
-              <el-option v-for="item in thuongHieuList" :key="item.idThuongHieu" :label="item.tenThuongHieu" :value="item.idThuongHieu" />
+              <el-option v-for="item in thuongHieuList" :key="item.idTH" :label="item.tenTH" :value="item.idTH" />
             </el-select>
           </el-form-item>
           <el-form-item label="Chất liệu" prop="idChatLieu">
             <el-select v-model="sanPham.idChatLieu" placeholder="Chọn chất liệu" :loading="loadingChatLieu" style="width: 100%">
-              <el-option v-for="item in chatLieuList" :key="item.idChatLieu" :label="item.tenChatLieu" :value="item.idChatLieu" />
+              <el-option v-for="item in chatLieuList" :key="item.idCL" :label="item.tenCL" :value="item.idCL" />
             </el-select>
-          </el-form-item>
-          <el-form-item label="Ảnh sản phẩm (chọn 1 ảnh nếu muốn thay đổi)">
-            <el-upload :auto-upload="false" :on-change="handleProductImageChange" :on-remove="handleProductImageRemove"
-                       :file-list="productImage" :limit="1" accept="image/*" :before-upload="beforeUpload">
-              <el-button type="primary">Chọn ảnh</el-button>
-              <template #tip><div class="el-upload__tip">Chọn 1 ảnh, kích thước < 5MB. Nếu không chọn, ảnh hiện tại sẽ được giữ.</div></template>
-            </el-upload>
-            <div class="thumbnail-list mt-2" v-if="productImage.length > 0">
-              <div class="thumbnail-wrapper">
-                <el-image :src="productImage[0].url" class="thumbnail-item" fit="cover" :preview-src-list="[productImage[0].url]" />
-                <el-button type="danger" size="small" class="delete-button" @click="removeProductImage" title="Xóa ảnh">
-                  <i class="fas fa-trash-alt"></i>
-                </el-button>
-              </div>
-            </div>
-            <div v-else-if="sanPham.imageLink" class="thumbnail-list mt-2">
-              <div class="thumbnail-wrapper">
-                <el-image :src="sanPham.imageLink" class="thumbnail-item" fit="cover" :preview-src-list="[sanPham.imageLink]" />
-                <el-button type="danger" size="small" class="delete-button" @click="removeExistingProductImage" title="Xóa ảnh">
-                  <i class="fas fa-trash-alt"></i>
-                </el-button>
-              </div>
-            </div>
-            <div v-else class="no-image">Chưa có ảnh</div>
           </el-form-item>
           <el-form-item label="Ngày tạo">
             <el-input :value="formatDate(sanPham.ngayTao)" disabled></el-input>
           </el-form-item>
-          <el-form-item label="Giá trung bình">
+          <!-- <el-form-item label="Giá trung bình">
             <el-input :value="formatPrice(sanPham.gia) || 'N/A'" disabled></el-input>
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item label="Tổng số lượng">
             <el-input :value="sanPham.tongSoLuongSanPham || 0" disabled></el-input>
           </el-form-item>
@@ -220,6 +201,7 @@ const previewDetailImages = computed(() => detailImages.value.map((file) => file
 
 const rules = ref({
   tenSP: [{ required: true, message: 'Vui lòng nhập tên sản phẩm', trigger: 'blur' }],
+  moTa: [{ required: true, message: 'Vui lòng nhập mô tả sản phẩm', trigger: 'blur' }],
   idDanhMuc: [{ required: true, message: 'Vui lòng chọn danh mục', trigger: 'change' }],
   idThuongHieu: [{ required: true, message: 'Vui lòng chọn thương hiệu', trigger: 'change' }],
   idChatLieu: [{ required: true, message: 'Vui lòng chọn chất liệu', trigger: 'change' }],
@@ -250,25 +232,6 @@ const spctRules = ref({
 const formatDate = (date) => !date ? 'N/A' : new Intl.DateTimeFormat('vi-VN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(date));
 const formatPrice = (price) => !price ? 'N/A' : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
 
-const handleProductImageChange = (file, fileList) => {
-  productImage.value = fileList.map(item => ({ raw: item.raw, url: URL.createObjectURL(item.raw) }));
-  deletedProductImage.value = null; // Reset ảnh bị xóa khi chọn ảnh mới
-};
-const handleProductImageRemove = (file, fileList) => {
-  productImage.value = fileList.map(item => ({ raw: item.raw, url: URL.createObjectURL(item.raw) }));
-};
-const removeProductImage = () => {
-  if (productImage.value.length > 0) {
-    deletedProductImage.value = productImage.value[0].url;
-    productImage.value = [];
-  }
-};
-const removeExistingProductImage = () => {
-  if (sanPham.value.imageLink) {
-    deletedProductImage.value = sanPham.value.imageLink;
-    sanPham.value.imageLink = null;
-  }
-};
 const handleDetailImagesChange = (file, fileList) => detailImages.value = fileList.map(item => ({ raw: item.raw, url: URL.createObjectURL(item.raw) }));
 const handleDetailImagesRemove = (file, fileList) => {
   detailImages.value = fileList.map(item => ({ raw: item.raw, url: URL.createObjectURL(item.raw) }));
@@ -302,7 +265,7 @@ const fetchSanPham = async () => {
 const fetchSanPhamChiTiet = async () => {
   loadingSanPhamChiTiet.value = true;
   try {
-    const response = await axios.get(`http://localhost:8080/admin/api/sanphamchitiet/bySanPham/${route.params.id}`);
+    const response = await axios.get(`http://localhost:8080/admin/api/sanphamchitiet/bySanPhamQL/${route.params.id}`);
     sanPhamChiTietList.value = response.data.map(item => ({
       ...item,
       images: item.imageLinks || [],
@@ -380,10 +343,11 @@ const submitSanPham = async () => {
         const sanPhamDTO = {
           idSP: parseInt(route.params.id),
           tenSP: sanPham.value.tenSP,
+          moTa: sanPham.value.moTa,
           idDanhMuc: sanPham.value.idDanhMuc,
           idThuongHieu: sanPham.value.idThuongHieu,
           idChatLieu: sanPham.value.idChatLieu,
-          imageLink: sanPham.value.imageLink // Gửi imageLink hiện tại
+          // imageLink: sanPham.value.imageLink // Gửi imageLink hiện tại
         };
         console.log('SanPhamDTO before sending:', sanPhamDTO);
         formData.append('data', new Blob([JSON.stringify(sanPhamDTO)], { type: 'application/json' }));

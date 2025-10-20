@@ -1,8 +1,8 @@
 package com.example.datnspct.Service;
 
-import com.example.datnspct.Model.GioHang;
-import com.example.datnspct.Model.GioHangCT;
-import com.example.datnspct.Model.SanPhamChiTiet;
+import com.example.datnspct.Entity.GioHang;
+import com.example.datnspct.Entity.GioHangCT;
+import com.example.datnspct.Entity.SanPhamChiTiet;
 import com.example.datnspct.Repository.GioHangCTRepository;
 import com.example.datnspct.Repository.GioHangRepository;
 import com.example.datnspct.Repository.SanPhamChiTietRepository;
